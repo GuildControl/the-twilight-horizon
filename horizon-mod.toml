@@ -1,6 +1,6 @@
 id = "twilightforest"
 name = "The Twilight Forest"
-version = "0.2.4-alpha.4"
+version = "0.2.4-alpha.5"
 description = """A partial Horizon port with a diamond-lit portal, an explorable dimension,
 22 biome registrations, an open arrival clearing, and a Naga Courtyard encounter.
 The initial terrain uses the Twilight Forest biome grid and simplified surface generation."""

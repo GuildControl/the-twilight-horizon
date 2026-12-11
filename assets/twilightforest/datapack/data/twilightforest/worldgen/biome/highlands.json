@@ -49,6 +49,7 @@
     [
       "minecraft:patch_grass_taiga",
       "minecraft:patch_large_fern",
+      "twilightforest:tree/selector/highlands_trees",
       "minecraft:forest_rock"
     ]
   ],

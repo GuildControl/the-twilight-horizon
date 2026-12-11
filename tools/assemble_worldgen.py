@@ -166,8 +166,15 @@ def read(jar: zipfile.ZipFile, name: str) -> dict:
     return json.loads(jar.read(name))
 
 
+TREE_PLACEMENTS = {
+    "tree/oak_bush",
+    "tree/oak_bush_dense",
+    "tree/selector/highlands_trees",
+}
+
+
 def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
-    """Keep built-in placements and the original stone and ore distributions."""
+    """Keep built-in placements and supported Twilight placements."""
     result = []
     for step in steps:
         identifiers = [step] if isinstance(step, str) else step
@@ -177,15 +184,31 @@ def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
             if namespace == "minecraft":
                 supported.append(identifier)
                 continue
-            if namespace != "twilightforest" or not name.startswith(("legacy_", "small_")):
+            is_tree = name in TREE_PLACEMENTS
+            if namespace != "twilightforest" or not (is_tree or name.startswith(("legacy_", "small_"))):
                 continue
             placed_path = f"data/{namespace}/worldgen/placed_feature/{name}.json"
             placed = read(jar, placed_path)
-            if placed["feature"] != identifier:
+            feature_namespace, feature_name = placed["feature"].split(":", 1)
+            if feature_namespace != namespace:
                 continue
-            feature_path = f"data/{namespace}/worldgen/feature/{name}.json"
+            feature_dir = f"data/{namespace}/worldgen/feature"
+            feature_path = f"{feature_dir}/{feature_name}.json"
             feature = read(jar, feature_path)
-            if feature["type"] != "minecraft:ore":
+            if is_tree:
+                # The pin has no decoder for the Java structure-exclusion modifier.
+                placed["placement"] = [
+                    modifier for modifier in placed["placement"]
+                    if modifier["type"] != "twilightforest:no_structure"
+                ]
+                if feature["type"] == "minecraft:random_selector":
+                    choices = [feature["default"], *(item["feature"] for item in feature["features"])]
+                    for choice in choices:
+                        choice_namespace, choice_name = choice["feature"].split(":", 1)
+                        if choice_namespace == namespace:
+                            path = f"{feature_dir}/{choice_name}.json"
+                            features[path] = read(jar, path)
+            elif feature["type"] != "minecraft:ore" or placed["feature"] != identifier:
                 continue
             features[placed_path] = placed
             features[feature_path] = feature
