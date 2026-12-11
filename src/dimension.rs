@@ -10,15 +10,12 @@
 //! `twilightforest:twilight_biomes`, whose `terrain_data` is `twilightforest:biome_grid`) and
 //! `world/components/layer/BiomeDensitySource` (the grid behind it).
 
-use std::collections::HashMap;
-use std::sync::Mutex;
-
 use mod_api::{
     BiomeSource, Command, CommandArgumentValue, DimensionSettings, Flow, RegisterCommandsEvent,
     Registrar, RunModCommandEvent, ServerHost, Text,
 };
 
-use crate::grid::{self, Biome, CARRIED};
+use crate::grid::{self, CARRIED};
 
 /// The level the jar ships (`data/twilightforest/dimension/twilight_forest.json`).
 pub const DIMENSION: &str = grid::DIMENSION;
@@ -29,41 +26,12 @@ pub const CHUNK_GENERATOR: &str = "twilightforest:twilight_terrain";
 /// The jar's noise settings, carried converted for the surface rule and a later terrain slice.
 pub const NOISE_SETTINGS: &str = "twilightforest:twilight_noise_gen";
 
-/// How many landscape columns the source remembers. Upstream's `LazyArea` keeps a bounded cache
-/// for the same reason: the layer stack is evaluated per quart cell and a chunk asks for many.
-const COLUMN_CACHE: usize = 8192;
-
 /// The readout's default seed, so `/twilightforest dimension 0 0 0` answers the same line the
 /// unit tests assert. The biome source itself uses the level's real seed.
 pub const PROBE_SEED: i64 = 20_261_105;
 
-/// The mod's biome source: the jar's grid, with its registered biome IDs.
-///
-/// A biome source keeps no mutable state the game can observe: the cache only remembers answers,
-/// so the same seed and cell always give the same biome.
-#[derive(Default)]
-pub struct TwilightBiomes {
-    columns: Mutex<HashMap<(i64, i32, i32), Biome>>,
-}
-
-impl TwilightBiomes {
-    /// The landscape cell at `(x, z)`, cached per `(seed, x, z)`.
-    fn key_biome(&self, seed: i64, x: i32, z: i32) -> Biome {
-        if let Ok(cache) = self.columns.lock()
-            && let Some(found) = cache.get(&(seed, x, z))
-        {
-            return *found;
-        }
-        let key = grid::key_biome(seed, x, z);
-        if let Ok(mut cache) = self.columns.lock() {
-            if cache.len() >= COLUMN_CACHE {
-                cache.clear();
-            }
-            cache.insert((seed, x, z), key);
-        }
-        key
-    }
-}
+/// The mod's biome source, backed by the worker-local grid.
+pub struct TwilightBiomes;
 
 impl BiomeSource for TwilightBiomes {
     fn possible_biomes(&self) -> Vec<String> {
@@ -71,7 +39,7 @@ impl BiomeSource for TwilightBiomes {
     }
 
     fn noise_biome(&self, quart: [i32; 3], seed: i64) -> u16 {
-        let key = self.key_biome(seed, quart[0], quart[2]);
+        let key = grid::key_biome(seed, quart[0], quart[2]);
         let biome = grid::column_biome(key, quart[1]);
         grid::carried_index(biome) as u16
     }
@@ -131,7 +99,7 @@ pub fn settings() -> DimensionSettings {
 /// the dimension can name both.
 pub fn register(r: &mut dyn Registrar) {
     crate::density::register(r);
-    r.register_biome_source(BIOME_SOURCE, TwilightBiomes::default());
+    r.register_biome_source(BIOME_SOURCE, TwilightBiomes);
     let terrain = crate::terrain::TwilightTerrain::new(r);
     r.register_chunk_generator(CHUNK_GENERATOR, terrain);
     r.register_dimension("twilight_forest", settings());
@@ -266,7 +234,7 @@ mod tests {
 
     #[test]
     fn the_source_lists_the_carried_biomes_and_answers_the_grid() {
-        let source = TwilightBiomes::default();
+        let source = TwilightBiomes;
         let biomes = source.possible_biomes();
         assert_eq!(biomes.len(), CARRIED.len());
         assert!(biomes.contains(&"twilightforest:forest".to_owned()));

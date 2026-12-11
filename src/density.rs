@@ -16,7 +16,6 @@ thread_local! {
 
 struct ColumnSamples {
     seed: i64,
-    grid: Grid,
     columns: HashMap<[i32; 2], (f32, f32)>,
 }
 
@@ -112,7 +111,6 @@ impl DensityFunction for Router {
             }
             let samples = cache.get_or_insert_with(|| ColumnSamples {
                 seed,
-                grid: Grid::new(seed),
                 columns: HashMap::new(),
             });
             if samples.columns.len() == 16_384 {
@@ -121,7 +119,7 @@ impl DensityFunction for Router {
             *samples
                 .columns
                 .entry([x, z])
-                .or_insert_with(|| landscape(&mut samples.grid, x, z))
+                .or_insert_with(|| grid::with_grid(seed, |grid| landscape(grid, x, z)))
         });
         match self.kind {
             RouterKind::Terrain {

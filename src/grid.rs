@@ -781,10 +781,24 @@ fn mode_or_random(random: &mut LayerRandom, a: Biome, b: Biome, c: Biome, d: Bio
     random.pick4(a, b, c, d)
 }
 
+thread_local! {
+    static WORLD_GRID: std::cell::RefCell<Option<Grid>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Reuse the bounded layer cache on the current generation worker.
+pub fn with_grid<T>(seed: i64, sample: impl FnOnce(&mut Grid) -> T) -> T {
+    WORLD_GRID.with_borrow_mut(|grid| {
+        if grid.as_ref().is_some_and(|grid| grid.seed != seed) {
+            *grid = None;
+        }
+        sample(grid.get_or_insert_with(|| Grid::new(seed)))
+    })
+}
+
 /// The landscape cell at `(x, z)` for one world seed (`BiomeDensitySource.getBiomeColumnKey`).
 #[must_use]
 pub fn key_biome(seed: i64, x: i32, z: i32) -> Biome {
-    Grid::new(seed).key_biome(x, z)
+    with_grid(seed, |grid| grid.key_biome(x, z))
 }
 
 /// The biome at quart elevation `quart_y` of a landscape column: `TerrainColumn.getBiome`,
@@ -1834,6 +1848,9 @@ mod tests {
         let a: Vec<Biome> = (0..64).map(|x| key_biome(1, x * 16, 0)).collect();
         let b: Vec<Biome> = (0..64).map(|x| key_biome(2, x * 16, 0)).collect();
         assert_ne!(a, b, "a different seed gives a different landscape");
+        for (x, expected) in a.into_iter().enumerate() {
+            assert_eq!(key_biome(1, x as i32 * 16, 0), expected);
+        }
     }
 
     #[test]
