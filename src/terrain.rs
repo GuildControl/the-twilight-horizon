@@ -1,6 +1,6 @@
 use mod_api::{BlockKey, ChunkAccess, ChunkGenerator, Registrar, VanillaStages};
 
-use crate::grid::{self, Biome, Grid};
+use crate::grid::{Biome, Grid};
 
 const SEA_LEVEL: i32 = 0;
 const LANDING_X: i32 = 8200;
@@ -147,36 +147,13 @@ pub fn height(grid: &mut Grid, seed: i64, x: i32, z: i32) -> i32 {
     if distance <= 4 {
         return LANDING_Y - 1;
     }
-    let (depth, roughness) = blended_landscape(grid, x, z);
+    let (depth, roughness) = crate::density::landscape(grid, x, z);
+    let (depth, roughness) = (f64::from(depth), f64::from(roughness));
     let broad = noise(seed, x, z, 32);
     let detail = noise(seed ^ 0x4c79, x, z, 8);
     let natural = -1.25 + 9.0 * depth + (broad * 8.0 + detail * 3.0) * roughness;
     let blend = (f64::from(distance - 4) / 12.0).min(1.0);
     (f64::from(LANDING_Y - 1) * (1.0 - blend) + natural.clamp(-28.0, 130.0) * blend).round() as i32
-}
-
-fn blended_landscape(grid: &mut Grid, x: i32, z: i32) -> (f64, f64) {
-    let x = x - 2;
-    let z = z - 2;
-    let mut depth = 0.0;
-    let mut scale = 0.0;
-    let mut depth_weight = 0.0;
-    let mut scale_weight = 0.0;
-    for qx in ((x - 9) >> 2)..=((x + 9) >> 2) {
-        for qz in ((z - 9) >> 2)..=((z + 9) >> 2) {
-            let dx = f64::from(x - qx * 4) / 4.0;
-            let dz = f64::from(z - qz * 4) / 4.0;
-            let distance = 2.0 * (dx * dx + dz * dz);
-            let column = grid::landscape(grid.key_biome(qx, qz));
-            let dw = column.weight * (-0.4 * (distance + column.depth)).exp();
-            let sw = column.weight * (-0.4 * (distance + column.scale)).exp();
-            depth += column.depth * dw;
-            scale += column.scale * sw;
-            depth_weight += dw;
-            scale_weight += sw;
-        }
-    }
-    (depth / depth_weight, scale / scale_weight)
 }
 
 fn tree_at(seed: i64, x: i32, z: i32, biome: Biome) -> bool {

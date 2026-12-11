@@ -539,6 +539,9 @@ impl Grid {
 
     /// The landscape cell at `(x, z)`: the jar's `BiomeDensitySource.getBiomeColumnKey`.
     pub fn key_biome(&mut self, x: i32, z: i32) -> Biome {
+        if self.memo.len() > 65_536 {
+            self.memo.clear();
+        }
         let root = self.root;
         self.at(root, x, z)
     }

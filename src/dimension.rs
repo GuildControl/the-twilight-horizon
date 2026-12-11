@@ -132,6 +132,7 @@ pub fn settings() -> DimensionSettings {
 /// Once, at startup: the biome source, the chunk generator and the dimension, in that order, so
 /// the dimension can name both.
 pub fn register(r: &mut dyn Registrar) {
+    crate::density::register(r);
     r.register_biome_source(BIOME_SOURCE, TwilightBiomes::default());
     let terrain = crate::terrain::TwilightTerrain::new(r);
     r.register_chunk_generator(CHUNK_GENERATOR, terrain);

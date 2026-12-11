@@ -15,6 +15,7 @@
 //! publishable under the same licence with this source.
 
 mod courtyard;
+mod density;
 pub mod dimension;
 pub mod grid;
 mod naga;
