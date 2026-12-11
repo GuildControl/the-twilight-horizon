@@ -178,7 +178,7 @@ fn travel(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     };
     let pos = block_pos(position);
     // Older builds could save this chunk empty. Recover before a player falls into the void.
-    let recover = dimension == crate::dimension::DIMENSION && crate::dimension::below_arrival(pos);
+    let recover = dimension == crate::dimension::DIMENSION && crate::terrain::below_arrival(pos);
     let Some(portal) = host.block_key(PORTAL_BLOCK) else {
         return false;
     };
@@ -190,7 +190,7 @@ fn travel(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
         return false;
     }
     let (destination, rotation) = if target == crate::dimension::DIMENSION {
-        (crate::dimension::ARRIVAL, Some([-90.0, 0.0]))
+        (crate::terrain::arrival(), Some([-90.0, 0.0]))
     } else {
         let Some(spawn) = host
             .level(target)

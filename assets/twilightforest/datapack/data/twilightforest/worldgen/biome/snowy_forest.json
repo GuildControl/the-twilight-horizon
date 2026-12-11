@@ -17,8 +17,7 @@
       "modifier": "overlay"
     },
     "minecraft:visual/sky_color": "#808080",
-    "minecraft:visual/fog_color": "#ffffff",
-    "minecraft:visual/water_fog_color": "#050533"
+    "minecraft:visual/fog_color": "#ffffff"
   },
   "carvers": [],
   "downfall": 0.9,

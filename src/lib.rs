@@ -8,8 +8,8 @@
 //!
 //! The dimension is [`dimension`]'s: `twilightforest:twilight_forest` with the jar's dimension
 //! type, and a `BiomeSource` that answers `twilightforest:twilight_biomes` from the jar's own
-//! biome grid ([`grid`], pure and unit-tested against a Java oracle). The terrain is a recorded
-//! gap; `notes.md` says what is missing and why.
+//! biome grid ([`grid`], pure and unit-tested against a Java oracle). `terrain` uses that grid
+//! to build the initial explorable landscape described in `PORTING.md`.
 //!
 //! LOCAL-ONLY until the maintainer approves publication (ARCHITECTURE.md §8): LGPL-2.1, rank 1,
 //! publishable under the same licence with this source.
@@ -19,6 +19,7 @@ pub mod grid;
 pub mod portal;
 pub mod protection;
 pub mod runtime;
+mod terrain;
 
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -56,7 +57,7 @@ impl Hooks for Mod {
 
     /// Offer the carried world data as a server data pack.
     ///
-    /// The noise settings, the material rule and the 14 biomes live in
+    /// The noise settings, the material rule and the 22 biomes live in
     /// `assets/twilightforest/datapack/`, a real pack (`pack.mcmeta` + `data/`), registered
     /// always-active and hidden so it loads in every world without a screen entry. The
     /// `horizon/` registry declarations stay in the package's own `data/` tree.
@@ -161,6 +162,13 @@ mod tests {
     #[test]
     fn the_pack_holds_the_registry_files_the_dimension_names() {
         let data = pack_root().join("data/twilightforest");
+        for biome in crate::grid::CARRIED {
+            let path = format!(
+                "worldgen/biome/{}.json",
+                biome.id().split_once(':').unwrap().1
+            );
+            assert!(data.join(&path).is_file(), "missing biome {path}");
+        }
         for path in [
             "worldgen/noise_settings/twilight_noise_gen.json",
             "worldgen/material_rule/twilight_noise_gen.json",

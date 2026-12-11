@@ -14,9 +14,8 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use mod_api::{
-    BiomeSource, BlockKey, ChunkAccess, ChunkGenerator, Command, CommandArgumentValue,
-    DimensionSettings, Flow, RegisterCommandsEvent, Registrar, RunModCommandEvent, ServerHost,
-    Text,
+    BiomeSource, Command, CommandArgumentValue, DimensionSettings, Flow, RegisterCommandsEvent,
+    Registrar, RunModCommandEvent, ServerHost, Text,
 };
 
 use crate::grid::{self, Biome, CARRIED};
@@ -38,8 +37,7 @@ const COLUMN_CACHE: usize = 8192;
 /// unit tests assert. The biome source itself uses the level's real seed.
 pub const PROBE_SEED: i64 = 20_261_105;
 
-/// The mod's biome source: the jar's grid, narrowed with [`grid::carried`] to the biomes this
-/// slice carries.
+/// The mod's biome source: the jar's grid, with its registered biome IDs.
 ///
 /// A biome source keeps no mutable state the game can observe: the cache only remembers answers,
 /// so the same seed and cell always give the same biome.
@@ -74,61 +72,8 @@ impl BiomeSource for TwilightBiomes {
 
     fn noise_biome(&self, quart: [i32; 3], seed: i64) -> u16 {
         let key = self.key_biome(seed, quart[0], quart[2]);
-        let biome = grid::carried(grid::column_biome(key, quart[1]));
+        let biome = grid::column_biome(key, quart[1]);
         grid::carried_index(biome) as u16
-    }
-}
-
-/// The level's terrain.
-///
-/// Only the enclosed arrival room is generated until the Twilight Forest terrain is ported.
-struct TwilightTerrain {
-    floor: BlockKey,
-    wall: BlockKey,
-    portal: BlockKey,
-}
-
-const LANDING_X: i32 = 1032;
-const LANDING_Z: i32 = 1032;
-const LANDING_Y: i32 = 64;
-
-pub const ARRIVAL: [f64; 3] = [
-    LANDING_X as f64 + 0.5,
-    LANDING_Y as f64,
-    LANDING_Z as f64 + 0.5,
-];
-
-pub fn below_arrival([x, y, z]: [i32; 3]) -> bool {
-    y < LANDING_Y - 4 && x.abs_diff(LANDING_X) <= 8 && z.abs_diff(LANDING_Z) <= 8
-}
-
-impl ChunkGenerator for TwilightTerrain {
-    fn build_terrain(&self, chunk: &mut dyn ChunkAccess) {
-        let pos = chunk.pos();
-        if (pos.x, pos.z) != (LANDING_X >> 4, LANDING_Z >> 4) {
-            return;
-        }
-        let floor = chunk.state(self.floor);
-        let wall = chunk.state(self.wall);
-        let portal = chunk.state(self.portal);
-        for dx in -4i32..=4 {
-            for dz in -4i32..=4 {
-                let x = LANDING_X + dx;
-                let z = LANDING_Z + dz;
-                chunk.set_block([x, LANDING_Y - 1, z], floor);
-                chunk.set_block([x, LANDING_Y + 4, z], wall);
-                if dx.abs() == 4 || dz.abs() == 4 {
-                    for y in LANDING_Y..LANDING_Y + 4 {
-                        chunk.set_block([x, y, z], wall);
-                    }
-                }
-            }
-        }
-        for dx in 2..=3 {
-            for dz in 0..=1 {
-                chunk.set_block([LANDING_X + dx, LANDING_Y, LANDING_Z + dz], portal);
-            }
-        }
     }
 }
 
@@ -188,11 +133,7 @@ pub fn settings() -> DimensionSettings {
 /// the dimension can name both.
 pub fn register(r: &mut dyn Registrar) {
     r.register_biome_source(BIOME_SOURCE, TwilightBiomes::default());
-    let terrain = TwilightTerrain {
-        floor: r.block_key("minecraft:bedrock"),
-        wall: r.block_key("minecraft:glass"),
-        portal: r.block_key(crate::runtime::PORTAL_BLOCK),
-    };
+    let terrain = crate::terrain::TwilightTerrain::new(r);
     r.register_chunk_generator(CHUNK_GENERATOR, terrain);
     r.register_dimension("twilight_forest", settings());
 }
@@ -244,7 +185,7 @@ pub fn run_command(host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>
         }
     };
     let quart = [pos[0] >> 2, pos[1] >> 2, pos[2] >> 2];
-    let biome = grid::carried(grid::biome_at(seed, quart));
+    let biome = grid::biome_at(seed, quart);
     let key = grid::key_biome(seed, quart[0], quart[2]);
     let line = grid::status_line(DIMENSION, pos, seed, biome, key);
     let _ = host.commands().feedback(Text::literal(line));
@@ -333,7 +274,7 @@ mod tests {
         // The same cell the readout uses, through the source's own path.
         let index = usize::from(source.noise_biome([0, 16, 0], PROBE_SEED));
         assert!(index < biomes.len());
-        assert_eq!(biomes[index], "twilightforest:forest");
+        assert_eq!(biomes[index], "twilightforest:oak_savannah");
         // A cached answer is the same answer.
         assert_eq!(source.noise_biome([0, 16, 0], PROBE_SEED), index as u16);
     }

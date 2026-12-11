@@ -66,8 +66,8 @@ CATEGORIES = [
 ]
 
 
-def hex_color(value: int) -> str:
-    return f"#{value & 0xFFFFFF:06x}"
+def hex_color(value: int | str) -> str:
+    return value if isinstance(value, str) else f"#{value & 0xFFFFFF:06x}"
 
 
 def convert_block_state(state: dict) -> dict | str:
@@ -166,6 +166,29 @@ def read(jar: zipfile.ZipFile, name: str) -> dict:
     return json.loads(jar.read(name))
 
 
+def modern_biomes(jar_path: Path) -> dict[str, str]:
+    """Carry climate and supported colors from the Minecraft 26.3 JAR."""
+    prefix = "data/twilightforest/worldgen/biome/"
+    paths = {}
+    with zipfile.ZipFile(jar_path) as jar:
+        for path in sorted(jar.namelist()):
+            if not path.startswith(prefix) or not path.endswith(".json"):
+                continue
+            source = read(jar, path)
+            biome = convert_biome(Path(path).stem, source)
+            for name in ("sky_color", "fog_color", "water_fog_color", "sky_light_factor"):
+                key = f"minecraft:visual/{name}"
+                if key in source["attributes"]:
+                    biome["attributes"][key] = source["attributes"][key]
+            for name in ("water_color", "grass_color", "foliage_color", "dry_foliage_color"):
+                if name in source["effects"]:
+                    biome["effects"][name] = source["effects"][name]
+            paths[f"assets/twilightforest/datapack/{path}"] = json.dumps(biome, indent=2) + "\n"
+    if len(paths) != 22:
+        raise ValueError(f"expected 22 Twilight Forest 4.11 biomes, found {len(paths)}")
+    return paths
+
+
 def build(jar_path: Path) -> dict[str, str]:
     """The files this carry writes, as ``relative path -> text``."""
     files: dict[str, str] = {}
@@ -193,11 +216,12 @@ def main() -> int:
     parser.add_argument("--jar", type=Path, default=DEFAULT_JAR)
     parser.add_argument("--out", type=Path, default=PORT)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--modern-biomes", action="store_true")
     args = parser.parse_args()
     if not args.jar.is_file():
         print(f"missing jar: {args.jar}", file=sys.stderr)
         return 1
-    files = build(args.jar)
+    files = modern_biomes(args.jar) if args.modern_biomes else build(args.jar)
     if args.check:
         differences = [
             name
@@ -213,6 +237,8 @@ def main() -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
     print(f"wrote {len(files)} files into {args.out}")
+    if args.modern_biomes:
+        return 0
     print("not carried: the 8 other biomes, the jar's carver, its features and its spawners,")
     print("its client grass-colour modifiers, its fixed-time value and its effects id, and the")
     print("density functions whose types this pin cannot decode (notes.md).")

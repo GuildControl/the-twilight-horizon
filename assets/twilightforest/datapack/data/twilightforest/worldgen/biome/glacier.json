@@ -17,13 +17,14 @@
       "modifier": "overlay"
     },
     "minecraft:visual/sky_color": "#130d28",
-    "minecraft:visual/fog_color": "#361f88",
-    "minecraft:visual/water_fog_color": "#050533"
+    "minecraft:visual/fog_color": "#361f88"
   },
   "carvers": [],
   "downfall": 0.1,
   "effects": {
-    "water_color": "#3f76e4"
+    "water_color": "#3f76e4",
+    "foliage_color": "#ffffff",
+    "grass_color": "#ffffff"
   },
   "features": [],
   "has_precipitation": true,

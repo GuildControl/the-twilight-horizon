@@ -1,11 +1,9 @@
 id = "twilightforest"
 name = "The Twilight Forest"
-version = "0.2.3-alpha.3"
-description = """The Twilight Forest's portal and its dimension for Horizon: a water pool that a diamond
-lights into twilightforest:twilight_portal, and twilightforest:twilight_forest registered with the jar's
-own dimension type, an arrival room with a return portal, and a BiomeSource that reproduces twilightforest:twilight_biomes over the jar's
-biome grid for 14 of its 22 biomes, with the blocks its surface rule places. The terrain, the mod's
-structures, mobs, progression and client effects are not ported (notes.md)."""
+version = "0.2.3-alpha.4"
+description = """A partial Horizon port with a diamond-lit portal, an explorable dimension,
+22 biome registrations, and an open arrival clearing with a return portal.
+The initial terrain uses the Twilight Forest biome grid and simplified surface generation."""
 authors = ["Benimatic (Ben Mazur) and the Twilight Forest contributors", "AdLf0208"]
 # One flat package: the code in src/, compiled by the launcher against the game build [native]
 # pins, beside the assets/ and data/ it carries. The id is the resource namespace and the only

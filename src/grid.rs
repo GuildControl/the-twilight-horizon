@@ -11,9 +11,7 @@
 // Nothing here touches the game: [`key_biome`] answers the grid's landscape cell and
 // [`column_biome`] the biome at an elevation, both from the jar's own numbers.
 //
-// The slice carries **14** of the jar's 22 biomes. The placement is exact for all 22 (the whole
-// layer stack is reproduced); a biome the slice does not carry answers the nearest carried biome
-// of its own family ([`carried`]), and `notes.md` states that simplification.
+// The port registers all 22 biome IDs from the 26.3 JAR.
 
 /// The jar's biome ids, as the grid can answer them (`biome_landscape`'s keys and their layers).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -81,7 +79,7 @@ impl std::fmt::Display for Biome {
 
 /// What this slice carries, in the order `possible_biomes` lists them (the index
 /// [`carried_index`] answers).
-pub const CARRIED: [Biome; 14] = [
+pub const CARRIED: [Biome; 22] = [
     Biome::Forest,
     Biome::Clearing,
     Biome::DarkForestCenter,
@@ -96,6 +94,14 @@ pub const CARRIED: [Biome; 14] = [
     Biome::Stream,
     Biome::Swamp,
     Biome::Underground,
+    Biome::DarkForest,
+    Biome::DenseForest,
+    Biome::DenseMushroomForest,
+    Biome::EnchantedForest,
+    Biome::FireflyForest,
+    Biome::MushroomForest,
+    Biome::OakSavannah,
+    Biome::SpookyForest,
 ];
 
 /// The dimension's own biome, used as `DimensionSettings::biome` (the field is unread while a
@@ -279,35 +285,14 @@ pub fn landscape(key: Biome) -> &'static Landscape {
         .expect("every key biome the layer stack answers has a landscape entry")
 }
 
-/// The slice's bounded answer for a biome it does not carry: its own family's member.
-///
-/// The jar's `random_biomes` layer's common and rare lists are the forest family; the one
-/// companion pair that leaves it is `dark_forest`, which the layer stack derives from
-/// `dark_forest_center`. A carried biome answers itself.
-#[must_use]
-pub fn carried(biome: Biome) -> Biome {
-    match biome {
-        Biome::DarkForest => Biome::DarkForestCenter,
-        Biome::DenseForest
-        | Biome::DenseMushroomForest
-        | Biome::EnchantedForest
-        | Biome::FireflyForest
-        | Biome::MushroomForest
-        | Biome::OakSavannah
-        | Biome::SpookyForest => Biome::Forest,
-        other => other,
-    }
-}
-
 /// Where a biome sits in [`CARRIED`], which is the index
 /// [`noise_biome`](mod_api::BiomeSource::noise_biome) answers.
 #[must_use]
 pub fn carried_index(biome: Biome) -> usize {
-    let wanted = carried(biome);
     CARRIED
         .iter()
-        .position(|carried| *carried == wanted)
-        .expect("every carried family has a member in CARRIED")
+        .position(|carried| *carried == biome)
+        .expect("every biome is registered")
 }
 
 /// The level a Twilight Forest portal leads to (and back from).
@@ -1849,30 +1834,11 @@ mod tests {
     }
 
     #[test]
-    fn a_biome_outside_the_slice_answers_its_own_family() {
-        assert_eq!(carried(Biome::Forest), Biome::Forest);
-        assert_eq!(carried(Biome::DarkForest), Biome::DarkForestCenter);
-        for family in [
-            Biome::DenseForest,
-            Biome::DenseMushroomForest,
-            Biome::EnchantedForest,
-            Biome::FireflyForest,
-            Biome::MushroomForest,
-            Biome::OakSavannah,
-            Biome::SpookyForest,
-        ] {
-            assert_eq!(carried(family), Biome::Forest, "{family}");
-        }
-        assert_eq!(carried(Biome::FinalPlateau), Biome::FinalPlateau);
-    }
-
-    #[test]
     fn every_carried_biome_answers_itself_and_a_distinct_index() {
         for (index, biome) in CARRIED.into_iter().enumerate() {
-            assert_eq!(carried(biome), biome, "{biome}");
             assert_eq!(carried_index(biome), index, "{biome}");
         }
-        assert_eq!(CARRIED.len(), 14);
+        assert_eq!(CARRIED.len(), 22);
     }
 
     #[test]
@@ -1937,7 +1903,7 @@ mod tests {
             Biome::OakSavannah,
         );
         assert!(line.contains("twilightforest:twilight_forest"), "{line}");
-        assert!(line.contains("14 biomes"), "{line}");
+        assert!(line.contains("22 biomes"), "{line}");
         assert!(line.contains("0 64 0"), "{line}");
         assert!(line.contains("twilightforest:forest"), "{line}");
         assert!(line.contains("twilightforest:oak_savannah"), "{line}");
