@@ -1,0 +1,10 @@
+{
+  "block.twilightforest.naga_boss_spawner": "Спавнер Наги",
+  "entity.twilightforest.naga": "Нага",
+  "item.twilightforest.naga_scale": "Чешуя Наги",
+  "item.twilightforest.naga_trophy": "Трофей Наги",
+  "advancement.twilightforest.root": "В сумерки",
+  "advancement.twilightforest.root.desc": "Войдите в Сумеречный лес.",
+  "advancement.twilightforest.kill_naga": "Хозяин двора",
+  "advancement.twilightforest.kill_naga.desc": "Победите Нагу или получите одну из наград за бой."
+}

@@ -17,6 +17,7 @@
 mod courtyard;
 pub mod dimension;
 pub mod grid;
+mod naga;
 pub mod portal;
 pub mod protection;
 pub mod runtime;
@@ -53,8 +54,49 @@ struct Mod {
 impl Hooks for Mod {
     /// Once, at startup: the dimension's biome source, its chunk generator and the level itself.
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
+        naga::register(r);
         courtyard::register(r);
         dimension::register(r);
+    }
+
+    fn register_entity_renderers(
+        &self,
+        _: &RegistrationContext,
+        event: &mut mod_api::RegisterEntityRenderersEvent<'_>,
+    ) {
+        naga::renderer(event);
+    }
+
+    fn entity_size(&self, host: &dyn mod_api::Host, event: &mut mod_api::EntitySizeEvent<'_>) {
+        if event
+            .entity
+            .kind(host)
+            .is_some_and(|kind| kind.id(host) == naga::ID)
+        {
+            *event.size = [1.9, 1.25, 1.05];
+        }
+    }
+
+    fn entity_tick_post(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut mod_api::EntityTickPostEvent<'_>,
+    ) {
+        naga::tick(host, event);
+    }
+
+    fn entity_leave_level(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut mod_api::EntityLeaveLevelEvent<'_>,
+    ) {
+        if event.kind == naga::ID {
+            naga::remove_bar(host, event.entity);
+        }
+    }
+
+    fn loot_drops(&self, host: &mut dyn ServerHost, event: &mut mod_api::LootDropsEvent<'_>) {
+        naga::loot(host, event);
     }
 
     /// Offer the carried world data as a server data pack.

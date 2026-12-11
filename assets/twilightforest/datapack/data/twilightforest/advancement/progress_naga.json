@@ -1,0 +1,30 @@
+{
+  "parent": "twilightforest:root",
+  "display": {
+    "icon": { "id": "twilightforest:naga_scale" },
+    "title": { "translate": "advancement.twilightforest.kill_naga" },
+    "description": { "translate": "advancement.twilightforest.kill_naga.desc" },
+    "frame": "goal"
+  },
+  "criteria": {
+    "naga": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": { "minecraft:entity_type": "twilightforest:naga" }
+        }
+      }
+    },
+    "scale": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "twilightforest:naga_scale" }] }
+    },
+    "trophy": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "twilightforest:naga_trophy" }] }
+    }
+  },
+  "requirements": [["naga", "scale", "trophy"]]
+}

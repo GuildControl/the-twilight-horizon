@@ -17,6 +17,7 @@ pub fn register(r: &mut dyn Registrar) {
         hedge: r.block_key("minecraft:oak_leaves"),
         grass: r.block_key("minecraft:grass_block"),
         air: r.block_key("minecraft:air"),
+        spawner: r.block_key(crate::naga::SPAWNER),
     };
     r.register_structure_type(ID, courtyard);
 }
@@ -29,6 +30,7 @@ struct Courtyard {
     hedge: BlockKey,
     grass: BlockKey,
     air: BlockKey,
+    spawner: BlockKey,
 }
 
 #[derive(Debug)]
@@ -118,6 +120,7 @@ impl StructurePiece for Arena {
         let grass = context.state(palette.grass);
         let hedge = context.state_with(palette.hedge, &[("persistent", "true")]);
         let air = context.state(palette.air);
+        let spawner = context.state(palette.spawner);
         for x in bounds.min[0].max(cx - RADIUS)..=bounds.max[0].min(cx + RADIUS) {
             for z in bounds.min[2].max(cz - RADIUS)..=bounds.max[2].min(cz + RADIUS) {
                 let dx = x - cx;
@@ -140,6 +143,13 @@ impl StructurePiece for Arena {
                 };
                 let path = dx.abs() <= 2 || dz.abs() <= 2 || ring >= RADIUS - 3;
                 context.set_block([x, floor, z], if path { varied } else { grass });
+                if (dx, dz) == (0, 0) {
+                    if context.set_block([x, floor + 1, z], spawner) {
+                        let mut nbt = Compound::new();
+                        nbt.insert("id".into(), Tag::String(crate::naga::SPAWNER_ENTITY.into()));
+                        context.block_entity([x, floor + 1, z], nbt);
+                    }
+                }
                 for y in (floor - 16..floor).rev() {
                     let Some(block) = context.block([x, y, z]) else {
                         break;

@@ -1,0 +1,5 @@
+{
+  "multipart": [
+    { "apply": { "model": "twilightforest:block/naga_boss_spawner" } }
+  ]
+}

@@ -185,6 +185,14 @@ LANG = {
     "block.twilightforest.cracked_deadrock": "Cracked Deadrock",
     "block.twilightforest.weathered_deadrock": "Weathered Deadrock",
     "twilightforest.tips.twilight_dimension": "A Twilight Forest portal opens into the mod's own dimension.",
+    "block.twilightforest.naga_boss_spawner": "Naga Spawner",
+    "entity.twilightforest.naga": "Naga",
+    "item.twilightforest.naga_scale": "Naga Scale",
+    "item.twilightforest.naga_trophy": "Naga Trophy",
+    "advancement.twilightforest.root": "Into the Twilight",
+    "advancement.twilightforest.root.desc": "Enter the Twilight Forest.",
+    "advancement.twilightforest.kill_naga": "Master of the Courtyard",
+    "advancement.twilightforest.kill_naga.desc": "Defeat the Naga or obtain one of its rewards.",
 }
 
 # No loot table upstream (`noLootTable()`): the block drops nothing.

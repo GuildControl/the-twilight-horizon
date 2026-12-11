@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:iron_bars",
+  "item": false,
+  "properties": {
+    "hardness": -1.0,
+    "light": 5,
+    "occludes": false,
+    "render_shape": "MODEL"
+  }
+}
