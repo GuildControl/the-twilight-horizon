@@ -14,8 +14,9 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use mod_api::{
-    BiomeSource, ChunkAccess, ChunkGenerator, Command, CommandArgumentValue, DimensionSettings,
-    Flow, RegisterCommandsEvent, Registrar, RunModCommandEvent, ServerHost, Text,
+    BiomeSource, BlockKey, ChunkAccess, ChunkGenerator, Command, CommandArgumentValue,
+    DimensionSettings, Flow, RegisterCommandsEvent, Registrar, RunModCommandEvent, ServerHost,
+    Text,
 };
 
 use crate::grid::{self, Biome, CARRIED};
@@ -80,16 +81,55 @@ impl BiomeSource for TwilightBiomes {
 
 /// The level's terrain.
 ///
-/// The jar's terrain is the `minecraft:noise` generator over `twilightforest:twilight_noise_gen`,
-/// whose density graph names two density-function types this pin has no code for
-/// (`twilightforest:biome_driven_terrain` and `twilightforest:biome_driven_noise`). A density
-/// registry loads atomically, so the graph cannot be carried as data, and this slice registers a
-/// chunk generator instead: the level exists, its biomes and its dimension type are the jar's,
-/// and its terrain is empty until a slice can express the density (notes.md).
-pub struct TwilightTerrain;
+/// Only the enclosed arrival room is generated until the Twilight Forest terrain is ported.
+struct TwilightTerrain {
+    floor: BlockKey,
+    wall: BlockKey,
+    portal: BlockKey,
+}
+
+const LANDING_X: i32 = 1032;
+const LANDING_Z: i32 = 1032;
+const LANDING_Y: i32 = 64;
+
+pub const ARRIVAL: [f64; 3] = [
+    LANDING_X as f64 + 0.5,
+    LANDING_Y as f64,
+    LANDING_Z as f64 + 0.5,
+];
+
+pub fn below_arrival([x, y, z]: [i32; 3]) -> bool {
+    y < LANDING_Y - 4 && x.abs_diff(LANDING_X) <= 8 && z.abs_diff(LANDING_Z) <= 8
+}
 
 impl ChunkGenerator for TwilightTerrain {
-    fn build_terrain(&self, _chunk: &mut dyn ChunkAccess) {}
+    fn build_terrain(&self, chunk: &mut dyn ChunkAccess) {
+        let pos = chunk.pos();
+        if (pos.x, pos.z) != (LANDING_X >> 4, LANDING_Z >> 4) {
+            return;
+        }
+        let floor = chunk.state(self.floor);
+        let wall = chunk.state(self.wall);
+        let portal = chunk.state(self.portal);
+        for dx in -4i32..=4 {
+            for dz in -4i32..=4 {
+                let x = LANDING_X + dx;
+                let z = LANDING_Z + dz;
+                chunk.set_block([x, LANDING_Y - 1, z], floor);
+                chunk.set_block([x, LANDING_Y + 4, z], wall);
+                if dx.abs() == 4 || dz.abs() == 4 {
+                    for y in LANDING_Y..LANDING_Y + 4 {
+                        chunk.set_block([x, y, z], wall);
+                    }
+                }
+            }
+        }
+        for dx in 2..=3 {
+            for dz in 0..=1 {
+                chunk.set_block([LANDING_X + dx, LANDING_Y, LANDING_Z + dz], portal);
+            }
+        }
+    }
 }
 
 /// The supported Twilight Forest 4.11.4066 dimension settings.
@@ -148,7 +188,12 @@ pub fn settings() -> DimensionSettings {
 /// the dimension can name both.
 pub fn register(r: &mut dyn Registrar) {
     r.register_biome_source(BIOME_SOURCE, TwilightBiomes::default());
-    r.register_chunk_generator(CHUNK_GENERATOR, TwilightTerrain);
+    let terrain = TwilightTerrain {
+        floor: r.block_key("minecraft:bedrock"),
+        wall: r.block_key("minecraft:glass"),
+        portal: r.block_key(crate::runtime::PORTAL_BLOCK),
+    };
+    r.register_chunk_generator(CHUNK_GENERATOR, terrain);
     r.register_dimension("twilight_forest", settings());
 }
 

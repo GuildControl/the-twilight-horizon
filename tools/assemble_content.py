@@ -47,7 +47,13 @@ MOD = "twilightforest"
 PORTAL_BLOCK = {
     "template": "minecraft:barrier",
     "item": False,
-    "properties": {"light": 11, "sounds": "minecraft:glass", "hardness": -1.0, "occludes": False},
+    "properties": {
+        "light": 11,
+        "sounds": "minecraft:glass",
+        "hardness": -1.0,
+        "occludes": False,
+        "render_shape": "MODEL",
+    },
     "state_properties": {"is_one_way": {"type": "boolean"}},
     "default_state": {"is_one_way": "false"},
     # `Shapes.empty()` with `is_one_way = false`; `is_one_way = true` blocks.
@@ -96,15 +102,14 @@ BARRIER_MODEL = {
     ],
 }
 
-# The port's own stand-in for the portal block: a full cube in vanilla's portal texture, because
-# this pin has no model-level render type and the mod's `PortalOverlay` swirl renderer is not
-# ported (notes.md, deviation 4).
+# A low surface in the vanilla portal texture, matching the block's 13/16 outline.
 PORTAL_MODEL = {
-    "textures": {"particle": "block/nether_portal", "all": "block/nether_portal"},
+    "ambientocclusion": False,
+    "textures": {"particle": "minecraft:block/nether_portal", "all": "minecraft:block/nether_portal"},
     "elements": [
         {
             "from": [0, 0, 0],
-            "to": [16, 16, 16],
+            "to": [16, 13, 16],
             "faces": {
                 face: {"texture": "#all"}
                 for face in ("down", "up", "north", "south", "west", "east")

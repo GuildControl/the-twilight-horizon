@@ -6,8 +6,9 @@ This repository is a **partial** port of
 pinned to the Horizon SDK nightly `11cd4438f756aa5ed1fb90802dfde0cf7a9e38be` and
 horizon-mixins `e59da9094f0c2fdda6c627fe9eff22dec6a906f0`.
 
-**The Twilight Horizon 0.2.3-alpha.2** adapts portal tags and dimension settings
-to Twilight Forest 4.11.4066. See [PORTING.md](PORTING.md) for what changed,
+**The Twilight Horizon 0.2.3-alpha.3** makes the portal surface visible and adds
+travel to an enclosed arrival room. Its return portal leads to the Overworld
+spawn. See [PORTING.md](PORTING.md) for what changed,
 what was tested, and the remaining work. The overview below describes the
 published 0.2.2 port used as the basis for this alpha.
 

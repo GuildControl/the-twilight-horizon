@@ -5,7 +5,8 @@
     "light": 11,
     "sounds": "minecraft:glass",
     "hardness": -1.0,
-    "occludes": false
+    "occludes": false,
+    "render_shape": "MODEL"
   },
   "state_properties": {
     "is_one_way": {

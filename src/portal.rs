@@ -49,6 +49,9 @@ pub(crate) fn on_player_tick(
     player: PlayerRef,
     ticks: &Mutex<BTreeMap<u128, u32>>,
 ) {
+    if travel(host, player) {
+        return;
+    }
     if !tick_counter(ticks, player.uuid()).is_multiple_of(CHECK_EVERY) {
         return;
     }
@@ -158,6 +161,54 @@ pub(crate) fn on_player_tick(
         }
         return;
     }
+}
+
+fn travel(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
+    let entity = player.entity();
+    let (Some(level), Some(dimension), Some(position)) = (
+        player.level(host),
+        player.dimension(host),
+        entity.position(host),
+    ) else {
+        return false;
+    };
+    let dimension = dimension.to_string();
+    let Some(target) = crate::grid::travel_target(&dimension) else {
+        return false;
+    };
+    let pos = block_pos(position);
+    // Older builds could save this chunk empty. Recover before a player falls into the void.
+    let recover = dimension == crate::dimension::DIMENSION && crate::dimension::below_arrival(pos);
+    let Some(portal) = host.block_key(PORTAL_BLOCK) else {
+        return false;
+    };
+    if !recover
+        && (entity.portal_cooldown(host).is_none_or(|ticks| ticks > 0)
+            || level.block(host, pos) != Some(portal)
+            || level.block_property(host, pos, ONE_WAY_PROPERTY).as_deref() == Some("true"))
+    {
+        return false;
+    }
+    let (destination, rotation) = if target == crate::dimension::DIMENSION {
+        (crate::dimension::ARRIVAL, Some([-90.0, 0.0]))
+    } else {
+        let Some(spawn) = host
+            .level(target)
+            .and_then(|level| level.respawn_data(host))
+        else {
+            return false;
+        };
+        let [x, y, z] = spawn.pos;
+        (
+            [f64::from(x) + 0.5, f64::from(y), f64::from(z) + 0.5],
+            Some([spawn.yaw, spawn.pitch]),
+        )
+    };
+    if !entity.teleport_to_level(host, target, destination, rotation) {
+        return false;
+    }
+    let _ = entity.set_velocity(host, [0.0; 3]);
+    true
 }
 
 /// How many server ticks this player has had, counting from one on their first.
