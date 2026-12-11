@@ -64,6 +64,33 @@ impl Hooks for Mod {
         terrain::chunk_loaded(host, event);
     }
 
+    fn block_grow_feature(
+        &self,
+        level: &mut dyn mod_api::LevelRandomHost,
+        event: &mut mod_api::BlockGrowFeatureEvent<'_>,
+    ) -> Flow {
+        if level
+            .block_state([event.pos.x, event.pos.y, event.pos.z])
+            .and_then(|state| level.state_block(state))
+            != Some("twilightforest:twilight_oak_sapling")
+        {
+            return Flow::Continue;
+        }
+        // The oak template already draws the 9:1 split. Keep that draw and
+        // redirect the selected tree before the host removes the sapling.
+        let feature = match event.feature.as_deref() {
+            Some("minecraft:oak" | "minecraft:oak_bees_005") => {
+                "twilightforest:tree/twilight_oak_tree"
+            }
+            Some("minecraft:fancy_oak" | "minecraft:fancy_oak_bees_005") => {
+                "twilightforest:tree/large_twilight_oak_tree"
+            }
+            _ => return Flow::Continue,
+        };
+        *event.feature = Some(feature.into());
+        Flow::Continue
+    }
+
     fn register_entity_renderers(
         &self,
         _: &RegistrationContext,
