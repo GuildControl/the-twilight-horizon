@@ -64,6 +64,25 @@ impl Hooks for Mod {
         terrain::chunk_loaded(host, event);
     }
 
+    fn render_fog(&self, host: &dyn mod_api::ClientHost, event: &mut mod_api::RenderFogEvent<'_>) {
+        use mod_api::client::fog::FogType;
+
+        if event.fog_type != FogType::Atmospheric || event.fog.render_distance_end >= 2.0e9 {
+            return;
+        }
+        let Some(level) = host.local_player().and_then(|player| player.level(host)) else {
+            return;
+        };
+        let pos = event.camera.map(|coordinate| coordinate.floor() as i32);
+        if level.client_biome(host, pos).as_deref() == Some("twilightforest:spooky_forest") {
+            // This pin can leave biome fog distances out of the final uniforms.
+            // Cap the existing values so blindness and other nearer fog still win.
+            event.fog.environmental_start = event.fog.environmental_start.min(16.0);
+            event.fog.environmental_end = event.fog.environmental_end.min(64.0);
+            event.fog.sky_end = event.fog.sky_end.min(64.0);
+        }
+    }
+
     fn block_grow_feature(
         &self,
         level: &mut dyn mod_api::LevelRandomHost,
