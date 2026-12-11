@@ -1,0 +1,7 @@
+{
+  "type": "twilightforest:naga_courtyard",
+  "biomes": "#twilightforest:valid_naga_courtyard_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

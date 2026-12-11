@@ -1,4 +1,4 @@
-use mod_api::{BlockKey, ChunkAccess, ChunkGenerator, Registrar};
+use mod_api::{BlockKey, ChunkAccess, ChunkGenerator, Registrar, VanillaStages};
 
 use crate::grid::{self, Biome, Grid};
 
@@ -52,6 +52,14 @@ impl TwilightTerrain {
 }
 
 impl ChunkGenerator for TwilightTerrain {
+    fn vanilla_stages(&self) -> VanillaStages {
+        VanillaStages {
+            structures: true,
+            features: true,
+            ..VanillaStages::default()
+        }
+    }
+
     fn build_terrain(&self, chunk: &mut dyn ChunkAccess) {
         let pos = chunk.pos();
         let seed = chunk.seed();
@@ -128,13 +136,13 @@ impl ChunkGenerator for TwilightTerrain {
     }
 }
 
-fn distance_to_arrival(x: i32, z: i32) -> u32 {
+pub fn distance_to_arrival(x: i32, z: i32) -> u32 {
     x.abs_diff(LANDING_X).max(z.abs_diff(LANDING_Z))
 }
 
 /// The 26.3 biome grid supplies the terrain's depth and roughness. The column fill
 /// uses smooth seeded noise until the full density graph and aquifer are available.
-fn height(grid: &mut Grid, seed: i64, x: i32, z: i32) -> i32 {
+pub fn height(grid: &mut Grid, seed: i64, x: i32, z: i32) -> i32 {
     let distance = distance_to_arrival(x, z);
     if distance <= 4 {
         return LANDING_Y - 1;

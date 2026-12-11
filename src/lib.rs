@@ -14,6 +14,7 @@
 //! LOCAL-ONLY until the maintainer approves publication (ARCHITECTURE.md §8): LGPL-2.1, rank 1,
 //! publishable under the same licence with this source.
 
+mod courtyard;
 pub mod dimension;
 pub mod grid;
 pub mod portal;
@@ -52,6 +53,7 @@ struct Mod {
 impl Hooks for Mod {
     /// Once, at startup: the dimension's biome source, its chunk generator and the level itself.
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
+        courtyard::register(r);
         dimension::register(r);
     }
 
@@ -175,6 +177,9 @@ mod tests {
             "worldgen/biome/forest.json",
             "worldgen/biome/clearing.json",
             "worldgen/biome/final_plateau.json",
+            "worldgen/structure/naga_courtyard.json",
+            "worldgen/structure_set/naga_courtyard.json",
+            "tags/worldgen/biome/valid_naga_courtyard_biomes.json",
         ] {
             assert!(
                 data.join(path).is_file(),

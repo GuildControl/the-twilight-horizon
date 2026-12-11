@@ -1,8 +1,8 @@
 id = "twilightforest"
 name = "The Twilight Forest"
-version = "0.2.3-alpha.4"
+version = "0.2.3-alpha.5"
 description = """A partial Horizon port with a diamond-lit portal, an explorable dimension,
-22 biome registrations, and an open arrival clearing with a return portal.
+22 biome registrations, an open arrival clearing, and a procedural Naga Courtyard.
 The initial terrain uses the Twilight Forest biome grid and simplified surface generation."""
 authors = ["Benimatic (Ben Mazur) and the Twilight Forest contributors", "AdLf0208"]
 # One flat package: the code in src/, compiled by the launcher against the game build [native]
