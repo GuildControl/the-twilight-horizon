@@ -67,7 +67,10 @@
     [],
     [
       "minecraft:patch_grass_badlands",
-      "minecraft:patch_sugar_cane"
+      "minecraft:patch_sugar_cane",
+      "twilightforest:dense_ferns",
+      "twilightforest:dense_large_ferns",
+      "twilightforest:flower_placer"
     ],
     [
       "minecraft:freeze_top_layer"

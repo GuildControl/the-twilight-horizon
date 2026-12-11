@@ -176,6 +176,19 @@ TREE_PLACEMENTS = {
     "tree/selector/vanilla_trees",
 }
 
+PLANT_PLACEMENTS = {
+    "dense_ferns",
+    "dense_large_ferns",
+    "flower_placer",
+    "flower_placer_alt",
+    "patch_grass_badlands",
+    "patch_grass_forest",
+    "patch_grass_jungle",
+    "patch_grass_savanna",
+    "patch_grass_taiga",
+    "patch_grass_taiga_2",
+}
+
 
 def compatible_tree_feature(feature: dict) -> dict:
     if "decorators" in feature:
@@ -199,22 +212,30 @@ def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
                 supported.append(identifier)
                 continue
             is_tree = name in TREE_PLACEMENTS
-            if namespace != "twilightforest" or not (is_tree or name.startswith(("legacy_", "small_"))):
+            is_plant = name in PLANT_PLACEMENTS
+            if namespace != "twilightforest" or not (
+                is_tree or is_plant or name.startswith(("legacy_", "small_"))
+            ):
                 continue
             placed_path = f"data/{namespace}/worldgen/placed_feature/{name}.json"
             placed = read(jar, placed_path)
             feature_namespace, feature_name = placed["feature"].split(":", 1)
+            if is_tree or is_plant:
+                # The pin has no decoder for the Java structure-exclusion modifier.
+                placed["placement"] = [
+                    modifier for modifier in placed["placement"]
+                    if modifier["type"] != "twilightforest:no_structure"
+                ]
+            if is_plant and feature_namespace == "minecraft":
+                features[placed_path] = placed
+                supported.append(identifier)
+                continue
             if feature_namespace != namespace:
                 continue
             feature_dir = f"data/{namespace}/worldgen/feature"
             feature_path = f"{feature_dir}/{feature_name}.json"
             feature = read(jar, feature_path)
             if is_tree:
-                # The pin has no decoder for the Java structure-exclusion modifier.
-                placed["placement"] = [
-                    modifier for modifier in placed["placement"]
-                    if modifier["type"] != "twilightforest:no_structure"
-                ]
                 for modifier in placed["placement"]:
                     predicate = modifier.get("predicate", {})
                     if predicate.get("state") == "twilightforest:twilight_oak_sapling":
@@ -227,7 +248,7 @@ def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
                         if choice_namespace == namespace:
                             path = f"{feature_dir}/{choice_name}.json"
                             features[path] = compatible_tree_feature(read(jar, path))
-            elif feature["type"] != "minecraft:ore" or placed["feature"] != identifier:
+            elif feature["type"] != ("minecraft:simple_block" if is_plant else "minecraft:ore"):
                 continue
             features[placed_path] = placed
             features[feature_path] = feature
