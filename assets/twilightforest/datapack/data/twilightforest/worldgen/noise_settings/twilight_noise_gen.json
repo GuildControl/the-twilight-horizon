@@ -1,4 +1,12 @@
 {
+  "aquifers": {
+    "barrier": 0.0,
+    "exclusion": 0.0,
+    "fluid_level_floodedness": "twilightforest:open_water_proximity",
+    "fluid_level_spread": 0.0,
+    "lava": 0.0,
+    "surface_level": 0.0
+  },
   "default_block": "minecraft:stone",
   "default_fluid": "minecraft:water",
   "disable_mob_generation": false,

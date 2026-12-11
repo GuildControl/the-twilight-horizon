@@ -20,7 +20,9 @@
     "minecraft:visual/fog_color": "#003f21",
     "minecraft:visual/water_fog_color": "#95b55f"
   },
-  "carvers": [],
+  "carvers": [
+    "twilightforest:tf_caves"
+  ],
   "downfall": 0.9,
   "effects": {
     "water_color": "#95b55f",

@@ -19,7 +19,9 @@
     "minecraft:visual/sky_color": "#808080",
     "minecraft:visual/fog_color": "#ffffff"
   },
-  "carvers": [],
+  "carvers": [
+    "twilightforest:tf_caves"
+  ],
   "downfall": 0.9,
   "effects": {
     "water_color": "#3f76e4",
