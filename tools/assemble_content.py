@@ -113,45 +113,42 @@ PORTAL_MODEL = {
     ],
 }
 
-# The frame: soil and paths, plus the dirt tag. Sorted, so the file's order is a rule, not a copy.
-EDGE_TAG = ["#minecraft:dirt", "minecraft:dirt_path", "minecraft:farmland"]
+# The Twilight Forest 4.11.4066 frame uses soil and grass block tags plus farmland.
+EDGE_TAG = ["#minecraft:dirt", "#minecraft:grass_blocks", "minecraft:farmland"]
 # The pool: the one block the rule fills (`portal.rs::POOL_BLOCK`).
 FLUID_TAG = ["minecraft:water"]
 # What may stand on the frame (`#twilightforest:portal/decoration`): vanilla's plants, sorted.
 # The mod's own plants are dropped — this port does not carry them (notes.md, deviation 8).
-DECORATION_TAG = sorted(
-    [
-        "minecraft:attached_melon_stem",
-        "minecraft:attached_pumpkin_stem",
-        "minecraft:bamboo",
-        "minecraft:big_dripleaf",
-        "minecraft:big_dripleaf_stem",
-        "minecraft:brown_mushroom",
-        "minecraft:chorus_flower",
-        "minecraft:chorus_plant",
-        "minecraft:cocoa",
-        "minecraft:crimson_fungus",
-        "minecraft:dead_bush",
-        "minecraft:fern",
-        "minecraft:glow_lichen",
-        "minecraft:large_fern",
-        "minecraft:moss_carpet",
-        "minecraft:nether_wart",
-        "minecraft:pink_petals",
-        "minecraft:red_mushroom",
-        "minecraft:short_grass",
-        "minecraft:small_dripleaf",
-        "minecraft:sugar_cane",
-        "minecraft:sweet_berry_bush",
-        "minecraft:tall_grass",
-        "minecraft:vine",
-        "minecraft:warped_fungus",
-        "#minecraft:crops",
-        "#minecraft:flowers",
-        "#minecraft:leaves",
-        "#minecraft:saplings",
-    ]
-)
+DECORATION_TAG = [
+    "#minecraft:crops",
+    "#minecraft:flowers",
+    "#minecraft:leaves",
+    "#minecraft:saplings",
+    "minecraft:attached_melon_stem",
+    "minecraft:attached_pumpkin_stem",
+    "minecraft:bamboo",
+    "minecraft:bamboo_sapling",
+    "minecraft:big_dripleaf",
+    "minecraft:big_dripleaf_stem",
+    "minecraft:brown_mushroom",
+    "minecraft:bush",
+    "minecraft:dead_bush",
+    "minecraft:fern",
+    "minecraft:firefly_bush",
+    "minecraft:glow_lichen",
+    "minecraft:large_fern",
+    "minecraft:leaf_litter",
+    "minecraft:pink_petals",
+    "minecraft:red_mushroom",
+    "minecraft:short_dry_grass",
+    "minecraft:short_grass",
+    "minecraft:small_dripleaf",
+    "minecraft:sugar_cane",
+    "minecraft:sweet_berry_bush",
+    "minecraft:tall_dry_grass",
+    "minecraft:tall_grass",
+    "minecraft:wildflowers",
+]
 # The plants a generated decoration pass may place: the vanilla members only, sorted.
 GENERATED_DECORATION_TAG = sorted(
     [
@@ -213,13 +210,13 @@ def build() -> dict[str, bytes]:
         "assets/twilightforest/models/block/twilight_portal.json": json_file(PORTAL_MODEL),
         "assets/twilightforest/lang/en_us.json": json_file(LANG),
         "data/twilightforest/horizon/block/twilight_portal.json": json_file(PORTAL_BLOCK),
-        "data/twilightforest/loot_table/blocks/twilight_portal.json": json_file(LOOT),
-        "data/twilightforest/tags/block/portal/edge.json": tag(EDGE_TAG),
-        "data/twilightforest/tags/block/portal/fluid.json": tag(FLUID_TAG),
-        "data/twilightforest/tags/block/portal/decoration.json": tag(DECORATION_TAG),
-        "data/twilightforest/tags/block/portal/generated_decoration.json": tag(GENERATED_DECORATION_TAG),
-        "data/c/tags/item/gems/diamond.json": json_file(CONVENTION_DIAMOND),
-        "data/twilightforest/tags/item/portal/activator.json": json_file(ACTIVATOR),
+        "assets/twilightforest/datapack/data/twilightforest/loot_table/blocks/twilight_portal.json": json_file(LOOT),
+        "assets/twilightforest/datapack/data/twilightforest/tags/block/portal/edge.json": tag(EDGE_TAG),
+        "assets/twilightforest/datapack/data/twilightforest/tags/block/portal/fluid.json": tag(FLUID_TAG),
+        "assets/twilightforest/datapack/data/twilightforest/tags/block/portal/decoration.json": tag(DECORATION_TAG),
+        "assets/twilightforest/datapack/data/twilightforest/tags/block/portal/generated_decoration.json": tag(GENERATED_DECORATION_TAG),
+        "assets/twilightforest/datapack/data/c/tags/item/gems/diamond.json": json_file(CONVENTION_DIAMOND),
+        "assets/twilightforest/datapack/data/twilightforest/tags/item/portal/activator.json": json_file(ACTIVATOR),
     }
     files.update(build_texture())
     return files

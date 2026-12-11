@@ -92,11 +92,10 @@ impl ChunkGenerator for TwilightTerrain {
     fn build_terrain(&self, _chunk: &mut dyn ChunkAccess) {}
 }
 
-/// The jar's `twilight_forest_type`, field for field.
+/// The supported Twilight Forest 4.11.4066 dimension settings.
 ///
-/// `has_fixed_time` is the jar's `fixed_time: 13000`; the value itself has no field here and
-/// `day_cycle: "none"` keeps the clock still. The jar's `effects: twilightforest:renderer` is a
-/// client effect id with no field either. Both are recorded in `notes.md`.
+/// `day_cycle: "none"` keeps the clock still. The JAR's custom clock, timeline and
+/// NeoForge sky renderer are outside these settings.
 #[must_use]
 pub fn settings() -> DimensionSettings {
     DimensionSettings {
@@ -113,7 +112,7 @@ pub fn settings() -> DimensionSettings {
         noise_settings: NOISE_SETTINGS.to_owned(),
         biome: grid::DEFAULT.id().to_owned(),
         mod_biome_source: Some(BIOME_SOURCE.to_owned()),
-        // "fixed_time": 13000
+        // "has_fixed_time": true
         has_fixed_time: true,
         day_cycle: "none".to_owned(),
         // "coordinate_scale": 0.125
@@ -132,10 +131,10 @@ pub fn settings() -> DimensionSettings {
         fast_lava: false,
         // "respawn_anchor_works": false
         respawn_anchor_works: false,
-        // "piglin_safe": false
-        piglins_zombify: true,
-        // "bed_works": true
-        bed_can_sleep: "when_dark".to_owned(),
+        // Twilight Forest 4.11.4066 dimension attributes.
+        piglins_zombify: false,
+        sky_light_level: 9.0,
+        bed_can_sleep: "never".to_owned(),
         bed_can_set_spawn: "always".to_owned(),
         bed_destroy_on_use: false,
         // The jar's `noise_settings` say `"sea_level": 0`, and a mod generator has to state it:
@@ -155,9 +154,18 @@ pub fn register(r: &mut dyn Registrar) {
 
 /// `/twilightforest dimension [<x> <y> <z> <seed>]`: the registered level, its biome count and the
 /// grid's answer for a cell.
+///
+/// The engine's usage parser takes `<name:kind>` tokens only: an optional `[…]` group is
+/// rejected with "`[<x:integer>` is not `<name:kind>`" and the **whole command is left out** of
+/// the tree (measured in game, 2026-11-19 — the readout answered "Unknown or incomplete
+/// command" even without arguments). The two forms are therefore two usages; the dispatcher
+/// merges them under one node.
 pub fn register_commands(event: &mut RegisterCommandsEvent<'_>) {
+    event
+        .commands
+        .push(Command::new("twilightforest dimension"));
     event.commands.push(Command::new(
-        "twilightforest dimension [<x:integer> <y:integer> <z:integer> <seed:integer>]",
+        "twilightforest dimension <x:integer> <y:integer> <z:integer> <seed:integer>",
     ));
 }
 
@@ -206,6 +214,36 @@ fn integer(command: &mod_api::CommandInvocation, name: &str) -> Option<i32> {
 }
 
 #[cfg(test)]
+mod command_tests {
+    use super::*;
+
+    /// The engine rejects an optional `[…]` group and drops the whole usage, so the readout was
+    /// never in the command tree. Both forms have to be declared, and neither may use `[`.
+    #[test]
+    fn the_readout_is_declared_as_two_plain_usages() {
+        let mut commands = Vec::new();
+        let mut event = RegisterCommandsEvent {
+            commands: &mut commands,
+        };
+        register_commands(&mut event);
+        let usages: Vec<&str> = commands.iter().map(|c| c.usage.as_str()).collect();
+        assert_eq!(
+            usages,
+            vec![
+                "twilightforest dimension",
+                "twilightforest dimension <x:integer> <y:integer> <z:integer> <seed:integer>",
+            ]
+        );
+        for usage in usages {
+            assert!(
+                !usage.contains('['),
+                "an optional group is dropped by the dispatcher: {usage}"
+            );
+        }
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -225,6 +263,10 @@ mod tests {
         assert_eq!(settings.monster_spawn_block_light_limit, 7);
         assert!(!settings.can_start_raid);
         assert!(!settings.respawn_anchor_works);
+        assert!(!settings.piglins_zombify);
+        assert_eq!(settings.sky_light_level, 9.0);
+        assert_eq!(settings.bed_can_sleep, "never");
+        assert_eq!(settings.bed_can_set_spawn, "always");
         assert_eq!(settings.sea_level, Some(0));
         assert_eq!(settings.mod_biome_source.as_deref(), Some(BIOME_SOURCE));
         assert_eq!(settings.generator, CHUNK_GENERATOR);

@@ -1,14 +1,14 @@
 [package]
-# Port of The Twilight Forest 1.21.1-4.8.3345 (TeamTwilight/twilightforest, LGPL-2.1). Minecraft
+# Port of The Twilight Forest 1.21.1-4.8.3345 (TeamTwilight/twilightforest, LGPL-2.1-or-later). Minecraft
 # Java 1.21.1 NeoForge; the port targets Horizon 26.3 at the pin in horizon-mod.toml. Clean-room
-# Rust rewrite from the mod's behaviour (FINDINGS.md), distributed under LGPL-2.1 with this
+# Rust rewrite from the mod's behaviour (FINDINGS.md), distributed under LGPL-2.1-or-later with this
 # source; no upstream asset byte is packaged (PROVENANCE.md, tools/check_provenance.py).
 #
 # Cargo's name and version are not the mod's identity: horizon-mod.toml is.
 name = "twilightforest"
-version = "0.2.0"
+version = "0.2.3-alpha.1"
 edition = "2024"
-license = "LGPL-2.1"
+license = "LGPL-2.1-or-later"
 description = "The Twilight Forest's portal and dimension for Horizon"
 publish = false
 
