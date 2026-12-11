@@ -288,7 +288,17 @@ def modern_biomes(jar_path: Path) -> dict[str, str]:
                 biome["attributes"][probability_key] = source["attributes"][probability_key]
             if source.get("carvers") == "twilightforest:tf_caves":
                 biome["carvers"] = ["twilightforest:tf_caves"]
-            for name in ("sky_color", "fog_color", "water_fog_color", "sky_light_factor"):
+            for name in (
+                "sky_color",
+                "fog_color",
+                "water_fog_color",
+                "sky_light_factor",
+                "cloud_color",
+                "fog_start_distance",
+                "fog_end_distance",
+                "sky_fog_end_distance",
+                "water_fog_end_distance",
+            ):
                 key = f"minecraft:visual/{name}"
                 if key in source["attributes"]:
                     biome["attributes"][key] = source["attributes"][key]

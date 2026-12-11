@@ -18,7 +18,11 @@
     },
     "minecraft:visual/sky_color": "#002112",
     "minecraft:visual/fog_color": "#380a00",
-    "minecraft:visual/water_fog_color": "#6c2c2c"
+    "minecraft:visual/water_fog_color": "#6c2c2c",
+    "minecraft:visual/water_fog_end_distance": {
+      "argument": 0.85,
+      "modifier": "multiply"
+    }
   },
   "carvers": [
     "twilightforest:tf_caves"
