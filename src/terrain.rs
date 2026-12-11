@@ -31,8 +31,30 @@ pub fn chunk_loaded(host: &mut dyn ServerHost, event: &ChunkLoadEvent<'_>) {
     ) else {
         return;
     };
-    for pos in RETURN_PORTAL {
-        if level.block(host, pos) == Some(air) {
+    let mask = [Some(air), host.block_key("minecraft:cave_air")];
+    let floor = host.block_state_id("minecraft:stone");
+    for pos in [[LANDING_X, LANDING_Y, LANDING_Z]]
+        .into_iter()
+        .chain(RETURN_PORTAL)
+    {
+        let [x, y, z] = pos;
+        if let Some(state) = floor
+            && level
+                .block(host, [x, y - 1, z])
+                .is_some_and(|block| mask.contains(&Some(block)))
+        {
+            let _ = level.set_block(
+                host,
+                [x, y - 1, z],
+                state,
+                BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS,
+            );
+        }
+        if pos != [LANDING_X, LANDING_Y, LANDING_Z]
+            && level
+                .block(host, pos)
+                .is_some_and(|block| mask.contains(&Some(block)))
+        {
             let _ = level.set_block(
                 host,
                 pos,

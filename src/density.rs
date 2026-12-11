@@ -1,4 +1,4 @@
-use std::{cell::RefCell, sync::Arc};
+use std::{cell::RefCell, collections::HashMap, sync::Arc};
 
 use mod_api::{DensityFunction, DensityFunctionType, Registrar};
 use serde_json::Value;
@@ -11,7 +11,12 @@ const ARRIVAL_ID: &str = "twilightforest:arrival_plateau";
 const BLEND_RADIUS: f64 = 8.75;
 
 thread_local! {
-    static GRID: RefCell<Option<(i64, Grid)>> = const { RefCell::new(None) };
+    static SAMPLES: RefCell<Option<ColumnSamples>> = const { RefCell::new(None) };
+}
+
+struct ColumnSamples {
+    seed: i64,
+    columns: HashMap<[i32; 2], (f32, f32)>,
 }
 
 pub fn register(registrar: &mut dyn Registrar) {
@@ -27,9 +32,14 @@ enum RouterType {
 }
 
 #[derive(Clone, Copy)]
-enum Router {
+enum RouterKind {
     Terrain { base_factor: f32, base_offset: f32 },
     Noise,
+}
+
+struct Router {
+    kind: RouterKind,
+    offset: [i32; 2],
 }
 
 impl DensityFunctionType for RouterType {
@@ -50,24 +60,35 @@ impl DensityFunctionType for RouterType {
         number("lower_density_bound")?;
         number("upper_density_bound")?;
         number("depth_scalar")?;
-        let router = match self {
-            Self::Noise => Router::Noise,
-            Self::Terrain => Router::Terrain {
+        let shift = |axis| match value.get(axis) {
+            None => Ok(0),
+            Some(offset) => offset
+                .as_i64()
+                .filter(|offset| (-32..=32).contains(offset))
+                .map(|offset| offset as i32)
+                .ok_or_else(|| format!("{axis} must be an integer between -32 and 32")),
+        };
+        let kind = match self {
+            Self::Noise => RouterKind::Noise,
+            Self::Terrain => RouterKind::Terrain {
                 base_factor: number("base_factor")?,
                 base_offset: number("base_offset")?,
             },
         };
-        Ok(Arc::new(router))
+        Ok(Arc::new(Router {
+            kind,
+            offset: [shift("offset_x")?, shift("offset_z")?],
+        }))
     }
 }
 
 impl DensityFunction for Router {
     fn range(&self) -> [f32; 2] {
-        match self {
-            Self::Noise => [0.0, 5.0],
+        match self.kind {
+            RouterKind::Noise => [0.0, 5.0],
             // Cover the actual output, including the plateau above the upper
             // bound declared in Java. Horizon enforces this interval on sample.
-            Self::Terrain {
+            RouterKind::Terrain {
                 base_factor,
                 base_offset,
             } => {
@@ -82,20 +103,30 @@ impl DensityFunction for Router {
     }
 
     fn sample(&self, [x, _, z]: [i32; 3], seed: i64) -> f32 {
-        let (depth, scale) = GRID.with_borrow_mut(|grid| {
-            let (_, grid) = if grid.as_ref().is_some_and(|(active, _)| *active == seed) {
-                grid.as_mut().unwrap()
-            } else {
-                grid.insert((seed, Grid::new(seed)))
-            };
-            landscape(grid, x, z)
+        let x = x.wrapping_add(self.offset[0]);
+        let z = z.wrapping_add(self.offset[1]);
+        let (depth, scale) = SAMPLES.with_borrow_mut(|cache| {
+            if cache.as_ref().is_some_and(|samples| samples.seed != seed) {
+                *cache = None;
+            }
+            let samples = cache.get_or_insert_with(|| ColumnSamples {
+                seed,
+                columns: HashMap::new(),
+            });
+            if samples.columns.len() == 16_384 {
+                samples.columns.clear();
+            }
+            *samples
+                .columns
+                .entry([x, z])
+                .or_insert_with(|| grid::with_grid(seed, |grid| landscape(grid, x, z)))
         });
-        match self {
-            Self::Terrain {
+        match self.kind {
+            RouterKind::Terrain {
                 base_factor,
                 base_offset,
             } => base_offset + depth * base_factor + depth,
-            Self::Noise => scale,
+            RouterKind::Noise => scale,
         }
     }
 }
@@ -156,6 +187,24 @@ pub fn landscape(grid: &mut Grid, x: i32, z: i32) -> (f32, f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn water_probe_offsets_the_biome_lookup_in_block_coordinates() {
+        let json = include_str!(
+            "../assets/twilightforest/datapack/data/twilightforest/worldgen/density_function/raw_biome_noise.json"
+        );
+        let base = RouterType::Noise.decode(json).unwrap();
+        let mut shifted: Value = serde_json::from_str(json).unwrap();
+        shifted["offset_x"] = 4.into();
+        shifted["offset_z"] = (-4).into();
+        let probe = RouterType::Noise.decode(&shifted.to_string()).unwrap();
+        for (x, z) in [(0, 0), (-125, 267), (453, -781)] {
+            assert_eq!(
+                probe.sample([x, -1, z], 4066),
+                base.sample([x + 4, -1, z - 4], 4066)
+            );
+        }
+    }
 
     #[test]
     fn the_plateau_flattens_the_landing_and_leaves_distant_terrain_untouched() {

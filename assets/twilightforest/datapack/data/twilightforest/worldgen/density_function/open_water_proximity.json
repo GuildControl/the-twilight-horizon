@@ -1,0 +1,994 @@
+{
+  "type": "minecraft:range_choice",
+  "input": {
+    "type": "minecraft:min",
+    "left": {
+      "type": "minecraft:min",
+      "left": {
+        "type": "minecraft:min",
+        "left": {
+          "type": "minecraft:min",
+          "left": {
+            "type": "minecraft:min",
+            "left": {
+              "type": "minecraft:min",
+              "left": {
+                "type": "minecraft:min",
+                "left": {
+                  "type": "minecraft:min",
+                  "left": {
+                    "type": "minecraft:clamp",
+                    "input": {
+                      "type": "minecraft:add",
+                      "left": {
+                        "type": "minecraft:mul",
+                        "left": 0.16666667,
+                        "right": {
+                          "type": "minecraft:add",
+                          "left": {
+                            "type": "twilightforest:biome_driven_terrain",
+                            "base_factor": 8.0,
+                            "base_offset": -1.25,
+                            "depth_scalar": 1.0,
+                            "lower_density_bound": -31.0,
+                            "terrain_source": "twilightforest:biome_grid",
+                            "upper_density_bound": 64.0,
+                            "offset_x": -4,
+                            "offset_z": -4
+                          },
+                          "right": 1.0
+                        }
+                      },
+                      "right": {
+                        "type": "minecraft:mul",
+                        "left": {
+                          "type": "twilightforest:biome_driven_noise",
+                          "depth_scalar": 1.0,
+                          "lower_density_bound": -31.0,
+                          "terrain_source": "twilightforest:biome_grid",
+                          "upper_density_bound": 64.0,
+                          "offset_x": -4,
+                          "offset_z": -4
+                        },
+                        "right": {
+                          "type": "minecraft:interpolated",
+                          "cell_size_xz": 4,
+                          "cell_size_y": 4,
+                          "input": {
+                            "type": "minecraft:max",
+                            "left": 0.0,
+                            "right": {
+                              "type": "minecraft:cache",
+                              "input": {
+                                "type": "minecraft:lerp",
+                                "alpha": {
+                                  "type": "minecraft:clamp",
+                                  "input": {
+                                    "type": "minecraft:add",
+                                    "left": 0.5,
+                                    "right": {
+                                      "type": "minecraft:mul",
+                                      "left": 0.5,
+                                      "right": {
+                                        "type": "minecraft:noise",
+                                        "noise": "minecraft:surface",
+                                        "xz_scale": 1.0,
+                                        "y_scale": 0.0,
+                                        "shift_x": -4.0,
+                                        "shift_z": -4.0
+                                      }
+                                    }
+                                  },
+                                  "max": 1.0,
+                                  "min": 0.0
+                                },
+                                "first": {
+                                  "type": "minecraft:add",
+                                  "left": 0.5,
+                                  "right": {
+                                    "type": "minecraft:mul",
+                                    "left": 0.5,
+                                    "right": {
+                                      "type": "minecraft:noise",
+                                      "noise": "minecraft:ridge",
+                                      "xz_scale": 1.0,
+                                      "y_scale": 0.0,
+                                      "shift_x": -4.0,
+                                      "shift_z": -4.0
+                                    }
+                                  }
+                                },
+                                "second": {
+                                  "type": "minecraft:add",
+                                  "left": 0.5,
+                                  "right": {
+                                    "type": "minecraft:mul",
+                                    "left": 0.5,
+                                    "right": {
+                                      "type": "minecraft:noise",
+                                      "noise": "minecraft:ridge",
+                                      "xz_scale": 4.0,
+                                      "y_scale": 0.0,
+                                      "shift_x": -16.0,
+                                      "shift_z": -16.0
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "max": 0.5,
+                    "min": -0.1
+                  },
+                  "right": {
+                    "type": "minecraft:clamp",
+                    "input": {
+                      "type": "minecraft:add",
+                      "left": {
+                        "type": "minecraft:mul",
+                        "left": 0.16666667,
+                        "right": {
+                          "type": "minecraft:add",
+                          "left": {
+                            "type": "twilightforest:biome_driven_terrain",
+                            "base_factor": 8.0,
+                            "base_offset": -1.25,
+                            "depth_scalar": 1.0,
+                            "lower_density_bound": -31.0,
+                            "terrain_source": "twilightforest:biome_grid",
+                            "upper_density_bound": 64.0,
+                            "offset_x": -4,
+                            "offset_z": 0
+                          },
+                          "right": 1.0
+                        }
+                      },
+                      "right": {
+                        "type": "minecraft:mul",
+                        "left": {
+                          "type": "twilightforest:biome_driven_noise",
+                          "depth_scalar": 1.0,
+                          "lower_density_bound": -31.0,
+                          "terrain_source": "twilightforest:biome_grid",
+                          "upper_density_bound": 64.0,
+                          "offset_x": -4,
+                          "offset_z": 0
+                        },
+                        "right": {
+                          "type": "minecraft:interpolated",
+                          "cell_size_xz": 4,
+                          "cell_size_y": 4,
+                          "input": {
+                            "type": "minecraft:max",
+                            "left": 0.0,
+                            "right": {
+                              "type": "minecraft:cache",
+                              "input": {
+                                "type": "minecraft:lerp",
+                                "alpha": {
+                                  "type": "minecraft:clamp",
+                                  "input": {
+                                    "type": "minecraft:add",
+                                    "left": 0.5,
+                                    "right": {
+                                      "type": "minecraft:mul",
+                                      "left": 0.5,
+                                      "right": {
+                                        "type": "minecraft:noise",
+                                        "noise": "minecraft:surface",
+                                        "xz_scale": 1.0,
+                                        "y_scale": 0.0,
+                                        "shift_x": -4.0,
+                                        "shift_z": 0.0
+                                      }
+                                    }
+                                  },
+                                  "max": 1.0,
+                                  "min": 0.0
+                                },
+                                "first": {
+                                  "type": "minecraft:add",
+                                  "left": 0.5,
+                                  "right": {
+                                    "type": "minecraft:mul",
+                                    "left": 0.5,
+                                    "right": {
+                                      "type": "minecraft:noise",
+                                      "noise": "minecraft:ridge",
+                                      "xz_scale": 1.0,
+                                      "y_scale": 0.0,
+                                      "shift_x": -4.0,
+                                      "shift_z": 0.0
+                                    }
+                                  }
+                                },
+                                "second": {
+                                  "type": "minecraft:add",
+                                  "left": 0.5,
+                                  "right": {
+                                    "type": "minecraft:mul",
+                                    "left": 0.5,
+                                    "right": {
+                                      "type": "minecraft:noise",
+                                      "noise": "minecraft:ridge",
+                                      "xz_scale": 4.0,
+                                      "y_scale": 0.0,
+                                      "shift_x": -16.0,
+                                      "shift_z": 0.0
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "max": 0.5,
+                    "min": -0.1
+                  }
+                },
+                "right": {
+                  "type": "minecraft:clamp",
+                  "input": {
+                    "type": "minecraft:add",
+                    "left": {
+                      "type": "minecraft:mul",
+                      "left": 0.16666667,
+                      "right": {
+                        "type": "minecraft:add",
+                        "left": {
+                          "type": "twilightforest:biome_driven_terrain",
+                          "base_factor": 8.0,
+                          "base_offset": -1.25,
+                          "depth_scalar": 1.0,
+                          "lower_density_bound": -31.0,
+                          "terrain_source": "twilightforest:biome_grid",
+                          "upper_density_bound": 64.0,
+                          "offset_x": -4,
+                          "offset_z": 4
+                        },
+                        "right": 1.0
+                      }
+                    },
+                    "right": {
+                      "type": "minecraft:mul",
+                      "left": {
+                        "type": "twilightforest:biome_driven_noise",
+                        "depth_scalar": 1.0,
+                        "lower_density_bound": -31.0,
+                        "terrain_source": "twilightforest:biome_grid",
+                        "upper_density_bound": 64.0,
+                        "offset_x": -4,
+                        "offset_z": 4
+                      },
+                      "right": {
+                        "type": "minecraft:interpolated",
+                        "cell_size_xz": 4,
+                        "cell_size_y": 4,
+                        "input": {
+                          "type": "minecraft:max",
+                          "left": 0.0,
+                          "right": {
+                            "type": "minecraft:cache",
+                            "input": {
+                              "type": "minecraft:lerp",
+                              "alpha": {
+                                "type": "minecraft:clamp",
+                                "input": {
+                                  "type": "minecraft:add",
+                                  "left": 0.5,
+                                  "right": {
+                                    "type": "minecraft:mul",
+                                    "left": 0.5,
+                                    "right": {
+                                      "type": "minecraft:noise",
+                                      "noise": "minecraft:surface",
+                                      "xz_scale": 1.0,
+                                      "y_scale": 0.0,
+                                      "shift_x": -4.0,
+                                      "shift_z": 4.0
+                                    }
+                                  }
+                                },
+                                "max": 1.0,
+                                "min": 0.0
+                              },
+                              "first": {
+                                "type": "minecraft:add",
+                                "left": 0.5,
+                                "right": {
+                                  "type": "minecraft:mul",
+                                  "left": 0.5,
+                                  "right": {
+                                    "type": "minecraft:noise",
+                                    "noise": "minecraft:ridge",
+                                    "xz_scale": 1.0,
+                                    "y_scale": 0.0,
+                                    "shift_x": -4.0,
+                                    "shift_z": 4.0
+                                  }
+                                }
+                              },
+                              "second": {
+                                "type": "minecraft:add",
+                                "left": 0.5,
+                                "right": {
+                                  "type": "minecraft:mul",
+                                  "left": 0.5,
+                                  "right": {
+                                    "type": "minecraft:noise",
+                                    "noise": "minecraft:ridge",
+                                    "xz_scale": 4.0,
+                                    "y_scale": 0.0,
+                                    "shift_x": -16.0,
+                                    "shift_z": 16.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "max": 0.5,
+                  "min": -0.1
+                }
+              },
+              "right": {
+                "type": "minecraft:clamp",
+                "input": {
+                  "type": "minecraft:add",
+                  "left": {
+                    "type": "minecraft:mul",
+                    "left": 0.16666667,
+                    "right": {
+                      "type": "minecraft:add",
+                      "left": {
+                        "type": "twilightforest:biome_driven_terrain",
+                        "base_factor": 8.0,
+                        "base_offset": -1.25,
+                        "depth_scalar": 1.0,
+                        "lower_density_bound": -31.0,
+                        "terrain_source": "twilightforest:biome_grid",
+                        "upper_density_bound": 64.0,
+                        "offset_x": 0,
+                        "offset_z": -4
+                      },
+                      "right": 1.0
+                    }
+                  },
+                  "right": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "twilightforest:biome_driven_noise",
+                      "depth_scalar": 1.0,
+                      "lower_density_bound": -31.0,
+                      "terrain_source": "twilightforest:biome_grid",
+                      "upper_density_bound": 64.0,
+                      "offset_x": 0,
+                      "offset_z": -4
+                    },
+                    "right": {
+                      "type": "minecraft:interpolated",
+                      "cell_size_xz": 4,
+                      "cell_size_y": 4,
+                      "input": {
+                        "type": "minecraft:max",
+                        "left": 0.0,
+                        "right": {
+                          "type": "minecraft:cache",
+                          "input": {
+                            "type": "minecraft:lerp",
+                            "alpha": {
+                              "type": "minecraft:clamp",
+                              "input": {
+                                "type": "minecraft:add",
+                                "left": 0.5,
+                                "right": {
+                                  "type": "minecraft:mul",
+                                  "left": 0.5,
+                                  "right": {
+                                    "type": "minecraft:noise",
+                                    "noise": "minecraft:surface",
+                                    "xz_scale": 1.0,
+                                    "y_scale": 0.0,
+                                    "shift_x": 0.0,
+                                    "shift_z": -4.0
+                                  }
+                                }
+                              },
+                              "max": 1.0,
+                              "min": 0.0
+                            },
+                            "first": {
+                              "type": "minecraft:add",
+                              "left": 0.5,
+                              "right": {
+                                "type": "minecraft:mul",
+                                "left": 0.5,
+                                "right": {
+                                  "type": "minecraft:noise",
+                                  "noise": "minecraft:ridge",
+                                  "xz_scale": 1.0,
+                                  "y_scale": 0.0,
+                                  "shift_x": 0.0,
+                                  "shift_z": -4.0
+                                }
+                              }
+                            },
+                            "second": {
+                              "type": "minecraft:add",
+                              "left": 0.5,
+                              "right": {
+                                "type": "minecraft:mul",
+                                "left": 0.5,
+                                "right": {
+                                  "type": "minecraft:noise",
+                                  "noise": "minecraft:ridge",
+                                  "xz_scale": 4.0,
+                                  "y_scale": 0.0,
+                                  "shift_x": 0.0,
+                                  "shift_z": -16.0
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "max": 0.5,
+                "min": -0.1
+              }
+            },
+            "right": {
+              "type": "minecraft:clamp",
+              "input": {
+                "type": "minecraft:add",
+                "left": {
+                  "type": "minecraft:mul",
+                  "left": 0.16666667,
+                  "right": {
+                    "type": "minecraft:add",
+                    "left": {
+                      "type": "twilightforest:biome_driven_terrain",
+                      "base_factor": 8.0,
+                      "base_offset": -1.25,
+                      "depth_scalar": 1.0,
+                      "lower_density_bound": -31.0,
+                      "terrain_source": "twilightforest:biome_grid",
+                      "upper_density_bound": 64.0,
+                      "offset_x": 0,
+                      "offset_z": 0
+                    },
+                    "right": 1.0
+                  }
+                },
+                "right": {
+                  "type": "minecraft:mul",
+                  "left": {
+                    "type": "twilightforest:biome_driven_noise",
+                    "depth_scalar": 1.0,
+                    "lower_density_bound": -31.0,
+                    "terrain_source": "twilightforest:biome_grid",
+                    "upper_density_bound": 64.0,
+                    "offset_x": 0,
+                    "offset_z": 0
+                  },
+                  "right": {
+                    "type": "minecraft:interpolated",
+                    "cell_size_xz": 4,
+                    "cell_size_y": 4,
+                    "input": {
+                      "type": "minecraft:max",
+                      "left": 0.0,
+                      "right": {
+                        "type": "minecraft:cache",
+                        "input": {
+                          "type": "minecraft:lerp",
+                          "alpha": {
+                            "type": "minecraft:clamp",
+                            "input": {
+                              "type": "minecraft:add",
+                              "left": 0.5,
+                              "right": {
+                                "type": "minecraft:mul",
+                                "left": 0.5,
+                                "right": {
+                                  "type": "minecraft:noise",
+                                  "noise": "minecraft:surface",
+                                  "xz_scale": 1.0,
+                                  "y_scale": 0.0,
+                                  "shift_x": 0.0,
+                                  "shift_z": 0.0
+                                }
+                              }
+                            },
+                            "max": 1.0,
+                            "min": 0.0
+                          },
+                          "first": {
+                            "type": "minecraft:add",
+                            "left": 0.5,
+                            "right": {
+                              "type": "minecraft:mul",
+                              "left": 0.5,
+                              "right": {
+                                "type": "minecraft:noise",
+                                "noise": "minecraft:ridge",
+                                "xz_scale": 1.0,
+                                "y_scale": 0.0,
+                                "shift_x": 0.0,
+                                "shift_z": 0.0
+                              }
+                            }
+                          },
+                          "second": {
+                            "type": "minecraft:add",
+                            "left": 0.5,
+                            "right": {
+                              "type": "minecraft:mul",
+                              "left": 0.5,
+                              "right": {
+                                "type": "minecraft:noise",
+                                "noise": "minecraft:ridge",
+                                "xz_scale": 4.0,
+                                "y_scale": 0.0,
+                                "shift_x": 0.0,
+                                "shift_z": 0.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "max": 0.5,
+              "min": -0.1
+            }
+          },
+          "right": {
+            "type": "minecraft:clamp",
+            "input": {
+              "type": "minecraft:add",
+              "left": {
+                "type": "minecraft:mul",
+                "left": 0.16666667,
+                "right": {
+                  "type": "minecraft:add",
+                  "left": {
+                    "type": "twilightforest:biome_driven_terrain",
+                    "base_factor": 8.0,
+                    "base_offset": -1.25,
+                    "depth_scalar": 1.0,
+                    "lower_density_bound": -31.0,
+                    "terrain_source": "twilightforest:biome_grid",
+                    "upper_density_bound": 64.0,
+                    "offset_x": 0,
+                    "offset_z": 4
+                  },
+                  "right": 1.0
+                }
+              },
+              "right": {
+                "type": "minecraft:mul",
+                "left": {
+                  "type": "twilightforest:biome_driven_noise",
+                  "depth_scalar": 1.0,
+                  "lower_density_bound": -31.0,
+                  "terrain_source": "twilightforest:biome_grid",
+                  "upper_density_bound": 64.0,
+                  "offset_x": 0,
+                  "offset_z": 4
+                },
+                "right": {
+                  "type": "minecraft:interpolated",
+                  "cell_size_xz": 4,
+                  "cell_size_y": 4,
+                  "input": {
+                    "type": "minecraft:max",
+                    "left": 0.0,
+                    "right": {
+                      "type": "minecraft:cache",
+                      "input": {
+                        "type": "minecraft:lerp",
+                        "alpha": {
+                          "type": "minecraft:clamp",
+                          "input": {
+                            "type": "minecraft:add",
+                            "left": 0.5,
+                            "right": {
+                              "type": "minecraft:mul",
+                              "left": 0.5,
+                              "right": {
+                                "type": "minecraft:noise",
+                                "noise": "minecraft:surface",
+                                "xz_scale": 1.0,
+                                "y_scale": 0.0,
+                                "shift_x": 0.0,
+                                "shift_z": 4.0
+                              }
+                            }
+                          },
+                          "max": 1.0,
+                          "min": 0.0
+                        },
+                        "first": {
+                          "type": "minecraft:add",
+                          "left": 0.5,
+                          "right": {
+                            "type": "minecraft:mul",
+                            "left": 0.5,
+                            "right": {
+                              "type": "minecraft:noise",
+                              "noise": "minecraft:ridge",
+                              "xz_scale": 1.0,
+                              "y_scale": 0.0,
+                              "shift_x": 0.0,
+                              "shift_z": 4.0
+                            }
+                          }
+                        },
+                        "second": {
+                          "type": "minecraft:add",
+                          "left": 0.5,
+                          "right": {
+                            "type": "minecraft:mul",
+                            "left": 0.5,
+                            "right": {
+                              "type": "minecraft:noise",
+                              "noise": "minecraft:ridge",
+                              "xz_scale": 4.0,
+                              "y_scale": 0.0,
+                              "shift_x": 0.0,
+                              "shift_z": 16.0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "max": 0.5,
+            "min": -0.1
+          }
+        },
+        "right": {
+          "type": "minecraft:clamp",
+          "input": {
+            "type": "minecraft:add",
+            "left": {
+              "type": "minecraft:mul",
+              "left": 0.16666667,
+              "right": {
+                "type": "minecraft:add",
+                "left": {
+                  "type": "twilightforest:biome_driven_terrain",
+                  "base_factor": 8.0,
+                  "base_offset": -1.25,
+                  "depth_scalar": 1.0,
+                  "lower_density_bound": -31.0,
+                  "terrain_source": "twilightforest:biome_grid",
+                  "upper_density_bound": 64.0,
+                  "offset_x": 4,
+                  "offset_z": -4
+                },
+                "right": 1.0
+              }
+            },
+            "right": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "twilightforest:biome_driven_noise",
+                "depth_scalar": 1.0,
+                "lower_density_bound": -31.0,
+                "terrain_source": "twilightforest:biome_grid",
+                "upper_density_bound": 64.0,
+                "offset_x": 4,
+                "offset_z": -4
+              },
+              "right": {
+                "type": "minecraft:interpolated",
+                "cell_size_xz": 4,
+                "cell_size_y": 4,
+                "input": {
+                  "type": "minecraft:max",
+                  "left": 0.0,
+                  "right": {
+                    "type": "minecraft:cache",
+                    "input": {
+                      "type": "minecraft:lerp",
+                      "alpha": {
+                        "type": "minecraft:clamp",
+                        "input": {
+                          "type": "minecraft:add",
+                          "left": 0.5,
+                          "right": {
+                            "type": "minecraft:mul",
+                            "left": 0.5,
+                            "right": {
+                              "type": "minecraft:noise",
+                              "noise": "minecraft:surface",
+                              "xz_scale": 1.0,
+                              "y_scale": 0.0,
+                              "shift_x": 4.0,
+                              "shift_z": -4.0
+                            }
+                          }
+                        },
+                        "max": 1.0,
+                        "min": 0.0
+                      },
+                      "first": {
+                        "type": "minecraft:add",
+                        "left": 0.5,
+                        "right": {
+                          "type": "minecraft:mul",
+                          "left": 0.5,
+                          "right": {
+                            "type": "minecraft:noise",
+                            "noise": "minecraft:ridge",
+                            "xz_scale": 1.0,
+                            "y_scale": 0.0,
+                            "shift_x": 4.0,
+                            "shift_z": -4.0
+                          }
+                        }
+                      },
+                      "second": {
+                        "type": "minecraft:add",
+                        "left": 0.5,
+                        "right": {
+                          "type": "minecraft:mul",
+                          "left": 0.5,
+                          "right": {
+                            "type": "minecraft:noise",
+                            "noise": "minecraft:ridge",
+                            "xz_scale": 4.0,
+                            "y_scale": 0.0,
+                            "shift_x": 16.0,
+                            "shift_z": -16.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "max": 0.5,
+          "min": -0.1
+        }
+      },
+      "right": {
+        "type": "minecraft:clamp",
+        "input": {
+          "type": "minecraft:add",
+          "left": {
+            "type": "minecraft:mul",
+            "left": 0.16666667,
+            "right": {
+              "type": "minecraft:add",
+              "left": {
+                "type": "twilightforest:biome_driven_terrain",
+                "base_factor": 8.0,
+                "base_offset": -1.25,
+                "depth_scalar": 1.0,
+                "lower_density_bound": -31.0,
+                "terrain_source": "twilightforest:biome_grid",
+                "upper_density_bound": 64.0,
+                "offset_x": 4,
+                "offset_z": 0
+              },
+              "right": 1.0
+            }
+          },
+          "right": {
+            "type": "minecraft:mul",
+            "left": {
+              "type": "twilightforest:biome_driven_noise",
+              "depth_scalar": 1.0,
+              "lower_density_bound": -31.0,
+              "terrain_source": "twilightforest:biome_grid",
+              "upper_density_bound": 64.0,
+              "offset_x": 4,
+              "offset_z": 0
+            },
+            "right": {
+              "type": "minecraft:interpolated",
+              "cell_size_xz": 4,
+              "cell_size_y": 4,
+              "input": {
+                "type": "minecraft:max",
+                "left": 0.0,
+                "right": {
+                  "type": "minecraft:cache",
+                  "input": {
+                    "type": "minecraft:lerp",
+                    "alpha": {
+                      "type": "minecraft:clamp",
+                      "input": {
+                        "type": "minecraft:add",
+                        "left": 0.5,
+                        "right": {
+                          "type": "minecraft:mul",
+                          "left": 0.5,
+                          "right": {
+                            "type": "minecraft:noise",
+                            "noise": "minecraft:surface",
+                            "xz_scale": 1.0,
+                            "y_scale": 0.0,
+                            "shift_x": 4.0,
+                            "shift_z": 0.0
+                          }
+                        }
+                      },
+                      "max": 1.0,
+                      "min": 0.0
+                    },
+                    "first": {
+                      "type": "minecraft:add",
+                      "left": 0.5,
+                      "right": {
+                        "type": "minecraft:mul",
+                        "left": 0.5,
+                        "right": {
+                          "type": "minecraft:noise",
+                          "noise": "minecraft:ridge",
+                          "xz_scale": 1.0,
+                          "y_scale": 0.0,
+                          "shift_x": 4.0,
+                          "shift_z": 0.0
+                        }
+                      }
+                    },
+                    "second": {
+                      "type": "minecraft:add",
+                      "left": 0.5,
+                      "right": {
+                        "type": "minecraft:mul",
+                        "left": 0.5,
+                        "right": {
+                          "type": "minecraft:noise",
+                          "noise": "minecraft:ridge",
+                          "xz_scale": 4.0,
+                          "y_scale": 0.0,
+                          "shift_x": 16.0,
+                          "shift_z": 0.0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "max": 0.5,
+        "min": -0.1
+      }
+    },
+    "right": {
+      "type": "minecraft:clamp",
+      "input": {
+        "type": "minecraft:add",
+        "left": {
+          "type": "minecraft:mul",
+          "left": 0.16666667,
+          "right": {
+            "type": "minecraft:add",
+            "left": {
+              "type": "twilightforest:biome_driven_terrain",
+              "base_factor": 8.0,
+              "base_offset": -1.25,
+              "depth_scalar": 1.0,
+              "lower_density_bound": -31.0,
+              "terrain_source": "twilightforest:biome_grid",
+              "upper_density_bound": 64.0,
+              "offset_x": 4,
+              "offset_z": 4
+            },
+            "right": 1.0
+          }
+        },
+        "right": {
+          "type": "minecraft:mul",
+          "left": {
+            "type": "twilightforest:biome_driven_noise",
+            "depth_scalar": 1.0,
+            "lower_density_bound": -31.0,
+            "terrain_source": "twilightforest:biome_grid",
+            "upper_density_bound": 64.0,
+            "offset_x": 4,
+            "offset_z": 4
+          },
+          "right": {
+            "type": "minecraft:interpolated",
+            "cell_size_xz": 4,
+            "cell_size_y": 4,
+            "input": {
+              "type": "minecraft:max",
+              "left": 0.0,
+              "right": {
+                "type": "minecraft:cache",
+                "input": {
+                  "type": "minecraft:lerp",
+                  "alpha": {
+                    "type": "minecraft:clamp",
+                    "input": {
+                      "type": "minecraft:add",
+                      "left": 0.5,
+                      "right": {
+                        "type": "minecraft:mul",
+                        "left": 0.5,
+                        "right": {
+                          "type": "minecraft:noise",
+                          "noise": "minecraft:surface",
+                          "xz_scale": 1.0,
+                          "y_scale": 0.0,
+                          "shift_x": 4.0,
+                          "shift_z": 4.0
+                        }
+                      }
+                    },
+                    "max": 1.0,
+                    "min": 0.0
+                  },
+                  "first": {
+                    "type": "minecraft:add",
+                    "left": 0.5,
+                    "right": {
+                      "type": "minecraft:mul",
+                      "left": 0.5,
+                      "right": {
+                        "type": "minecraft:noise",
+                        "noise": "minecraft:ridge",
+                        "xz_scale": 1.0,
+                        "y_scale": 0.0,
+                        "shift_x": 4.0,
+                        "shift_z": 4.0
+                      }
+                    }
+                  },
+                  "second": {
+                    "type": "minecraft:add",
+                    "left": 0.5,
+                    "right": {
+                      "type": "minecraft:mul",
+                      "left": 0.5,
+                      "right": {
+                        "type": "minecraft:noise",
+                        "noise": "minecraft:ridge",
+                        "xz_scale": 4.0,
+                        "y_scale": 0.0,
+                        "shift_x": 16.0,
+                        "shift_z": 16.0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "max": 0.5,
+      "min": -0.1
+    }
+  },
+  "min_inclusive": -1.0,
+  "max_exclusive": 1.401298464e-45,
+  "when_in_range": 1.0,
+  "when_out_of_range": -1.0
+}

@@ -6,5 +6,7 @@
   "advancement.twilightforest.root": "В сумерки",
   "advancement.twilightforest.root.desc": "Войдите в Сумеречный лес.",
   "advancement.twilightforest.kill_naga": "Хозяин двора",
-  "advancement.twilightforest.kill_naga.desc": "Победите Нагу или получите одну из наград за бой."
+  "advancement.twilightforest.kill_naga.desc": "Победите Нагу или получите одну из наград за бой.",
+  "block.twilightforest.twilight_oak_log": "Бревно сумеречного дуба",
+  "block.twilightforest.twilight_oak_leaves": "Листва сумеречного дуба"
 }

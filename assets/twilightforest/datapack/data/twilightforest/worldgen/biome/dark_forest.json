@@ -20,14 +20,37 @@
     "minecraft:visual/fog_color": "#000000",
     "minecraft:visual/sky_light_factor": 0.0
   },
-  "carvers": [],
+  "carvers": [
+    "twilightforest:tf_caves"
+  ],
   "downfall": 0.8,
   "effects": {
     "water_color": "#3f76e4",
     "foliage_color": "#3b5e3f",
     "grass_color": "#4b6754"
   },
-  "features": [],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "twilightforest:legacy_coal_ore",
+      "twilightforest:legacy_iron_ore",
+      "twilightforest:legacy_gold_ore",
+      "twilightforest:legacy_redstone_ore",
+      "twilightforest:legacy_diamond_ore",
+      "twilightforest:legacy_lapis_ore",
+      "twilightforest:legacy_copper_ore"
+    ],
+    [],
+    [],
+    [
+      "minecraft:patch_grass_normal"
+    ]
+  ],
   "has_precipitation": true,
   "temperature": 0.7
 }

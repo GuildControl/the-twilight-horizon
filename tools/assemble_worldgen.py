@@ -166,16 +166,90 @@ def read(jar: zipfile.ZipFile, name: str) -> dict:
     return json.loads(jar.read(name))
 
 
+TREE_PLACEMENTS = {
+    "tree/large_twilight_oak_tree",
+    "tree/oak_bush",
+    "tree/oak_bush_dense",
+    "tree/savannah_oak_tree",
+    "tree/twilight_oak_tree",
+    "tree/selector/highlands_trees",
+    "tree/selector/vanilla_trees",
+}
+
+
+def compatible_tree_feature(feature: dict) -> dict:
+    if "decorators" in feature:
+        # Root decorators need the port's root blocks and a native implementation.
+        feature["decorators"] = [
+            decorator for decorator in feature["decorators"]
+            if decorator["type"] != "twilightforest:tree_roots"
+        ]
+    return feature
+
+
+def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
+    """Keep built-in placements and supported Twilight placements."""
+    result = []
+    for step in steps:
+        identifiers = [step] if isinstance(step, str) else step
+        supported = []
+        for identifier in identifiers:
+            namespace, name = identifier.split(":", 1)
+            if namespace == "minecraft":
+                supported.append(identifier)
+                continue
+            is_tree = name in TREE_PLACEMENTS
+            if namespace != "twilightforest" or not (is_tree or name.startswith(("legacy_", "small_"))):
+                continue
+            placed_path = f"data/{namespace}/worldgen/placed_feature/{name}.json"
+            placed = read(jar, placed_path)
+            feature_namespace, feature_name = placed["feature"].split(":", 1)
+            if feature_namespace != namespace:
+                continue
+            feature_dir = f"data/{namespace}/worldgen/feature"
+            feature_path = f"{feature_dir}/{feature_name}.json"
+            feature = read(jar, feature_path)
+            if is_tree:
+                # The pin has no decoder for the Java structure-exclusion modifier.
+                placed["placement"] = [
+                    modifier for modifier in placed["placement"]
+                    if modifier["type"] != "twilightforest:no_structure"
+                ]
+                for modifier in placed["placement"]:
+                    predicate = modifier.get("predicate", {})
+                    if predicate.get("state") == "twilightforest:twilight_oak_sapling":
+                        predicate["state"] = "minecraft:oak_sapling"
+                feature = compatible_tree_feature(feature)
+                if feature["type"] == "minecraft:random_selector":
+                    choices = [feature["default"], *(item["feature"] for item in feature["features"])]
+                    for choice in choices:
+                        choice_namespace, choice_name = choice["feature"].split(":", 1)
+                        if choice_namespace == namespace:
+                            path = f"{feature_dir}/{choice_name}.json"
+                            features[path] = compatible_tree_feature(read(jar, path))
+            elif feature["type"] != "minecraft:ore" or placed["feature"] != identifier:
+                continue
+            features[placed_path] = placed
+            features[feature_path] = feature
+            supported.append(identifier)
+        result.append(supported)
+    return result
+
+
 def modern_biomes(jar_path: Path) -> dict[str, str]:
-    """Carry climate and supported colors from the Minecraft 26.3 JAR."""
+    """Carry climate, carvers and supported decoration from the Minecraft 26.3 JAR."""
     prefix = "data/twilightforest/worldgen/biome/"
     paths = {}
+    features = {}
     with zipfile.ZipFile(jar_path) as jar:
         for path in sorted(jar.namelist()):
             if not path.startswith(prefix) or not path.endswith(".json"):
                 continue
             source = read(jar, path)
             biome = convert_biome(Path(path).stem, source)
+            biome["features"] = biome_features(jar, source["features"], features)
+            if source.get("carvers") == "twilightforest:tf_caves":
+                biome["carvers"] = ["twilightforest:tf_caves"]
             for name in ("sky_color", "fog_color", "water_fog_color", "sky_light_factor"):
                 key = f"minecraft:visual/{name}"
                 if key in source["attributes"]:
@@ -186,21 +260,97 @@ def modern_biomes(jar_path: Path) -> dict[str, str]:
             paths[f"assets/twilightforest/datapack/{path}"] = json.dumps(biome, indent=2) + "\n"
     if len(paths) != 22:
         raise ValueError(f"expected 22 Twilight Forest 4.11 biomes, found {len(paths)}")
+    for path, feature in features.items():
+        paths[f"assets/twilightforest/datapack/{path}"] = json.dumps(feature, indent=2) + "\n"
+    with zipfile.ZipFile(jar_path) as jar:
+        cave = read(jar, "data/twilightforest/worldgen/carver/tf_caves.json")
+    # Horizon's public carver registry currently decodes vanilla cave/canyon.
+    # Preserve the input profile; the native branch and wall algorithms differ.
+    compatible_cave = {
+        "type": "minecraft:cave",
+        "probability": cave["probability"],
+        "count": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 3},
+        "y": cave["y"],
+        "thickness": {"type": "minecraft:trapezoid", "min": 0.0, "max": 3.0, "plateau": 1.0},
+        "weird_thickness_bias": True,
+        "room_vertical_radius_multiplier": cave["yScale"],
+        "horizontal_radius_multiplier": cave["horizontal_radius_multiplier"],
+        "vertical_radius_multiplier": cave["vertical_radius_multiplier"],
+        "floor_level": cave["floor_level"],
+    }
+    paths["assets/twilightforest/datapack/data/twilightforest/worldgen/carver/tf_caves.json"] = (
+        json.dumps(compatible_cave, indent=2) + "\n"
+    )
     return paths
 
 
+def water_probe(node: object, dx: int, dz: int, raw_nodes: dict, y: int) -> object:
+    """Evaluate the forest terrain graph at sea level minus one and an X/Z offset."""
+    if isinstance(node, str) and node in raw_nodes:
+        return {**raw_nodes[node], "offset_x": dx, "offset_z": dz}
+    if not isinstance(node, dict):
+        return node
+    kind = node.get("type")
+    if kind == "minecraft:gradient":
+        if node["axis"] != "y":
+            raise ValueError(f"unexpected open-water gradient: {node}")
+        fraction = (y - node["from_coordinate"]) / (node["to_coordinate"] - node["from_coordinate"])
+        fraction = max(0, min(1, fraction))
+        return node["from_value"] + fraction * (node["to_value"] - node["from_value"])
+    if kind == "minecraft:noise":
+        if node["y_scale"] != 0:
+            raise ValueError(f"open-water noise unexpectedly depends on Y: {node}")
+        return dict(node, shift_x=dx * node["xz_scale"], shift_z=dz * node["xz_scale"])
+    return {key: water_probe(value, dx, dz, raw_nodes, y) for key, value in node.items()}
+
+
 def modern_density(jar_path: Path) -> dict[str, str]:
-    """Carry the Java density graph without its nested aquifer extension."""
+    """Carry Twilight Forest's noise, material and aquifer configuration."""
     namespace = "data/twilightforest/worldgen/"
     pack = "assets/twilightforest/datapack/"
     paths = {}
     with zipfile.ZipFile(jar_path) as jar:
+        nodes = {}
         for node in ("raw_biome_terrain", "raw_biome_noise", "forested_terrain"):
             path = f"{namespace}density_function/{node}.json"
-            paths[pack + path] = json.dumps(read(jar, path), indent=2) + "\n"
+            nodes[f"twilightforest:{node}"] = read(jar, path)
+            paths[pack + path] = json.dumps(nodes[f"twilightforest:{node}"], indent=2) + "\n"
         path = f"{namespace}noise_settings/twilight_noise_gen.json"
         settings = read(jar, path)
-        del settings["aquifers"]
+        floodedness = settings["aquifers"]["fluid_level_floodedness"]
+        terrain = floodedness["terrain"]
+        if terrain != {
+            "type": "minecraft:add",
+            "left": "twilightforest:forested_terrain",
+            "right": {"type": "minecraft:beardifier"},
+        }:
+            raise ValueError(f"unsupported open-water terrain: {terrain}")
+        # A registered density type cannot invoke its child graph at another
+        # coordinate. Offset the leaf samplers in nine equivalent probes.
+        forest = nodes.pop("twilightforest:forested_terrain")
+        radius = floodedness["radius"]
+        y = floodedness["fluid_level"] - 1
+        probes = iter(
+            water_probe(forest, dx, dz, nodes, y)
+            for dx in range(-radius, radius + 1, 4)
+            for dz in range(-radius, radius + 1, 4)
+        )
+        lowest = next(probes)
+        for probe in probes:
+            lowest = {"type": "minecraft:min", "left": lowest, "right": probe}
+        # Include zero density, as the Java predicate is <= 0.
+        settings["aquifers"]["fluid_level_floodedness"] = "twilightforest:open_water_proximity"
+        paths[pack + f"{namespace}density_function/open_water_proximity.json"] = json.dumps(
+            {
+                "type": "minecraft:range_choice",
+                "input": lowest,
+                "min_inclusive": -1.0,
+                "max_exclusive": 1.401298464e-45,
+                "when_in_range": 1.0,
+                "when_out_of_range": -1.0,
+            },
+            indent=2,
+        ) + "\n"
         rule = settings["material_rule"]
         settings["material_rule"] = "twilightforest:twilight_noise_gen"
         paths[pack + f"{namespace}material_rule/twilight_noise_gen.json"] = (

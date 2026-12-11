@@ -12,5 +12,7 @@
   "advancement.twilightforest.root": "Into the Twilight",
   "advancement.twilightforest.root.desc": "Enter the Twilight Forest.",
   "advancement.twilightforest.kill_naga": "Master of the Courtyard",
-  "advancement.twilightforest.kill_naga.desc": "Defeat the Naga or obtain one of its rewards."
+  "advancement.twilightforest.kill_naga.desc": "Defeat the Naga or obtain one of its rewards.",
+  "block.twilightforest.twilight_oak_log": "Twilight Oak Log",
+  "block.twilightforest.twilight_oak_leaves": "Twilight Oak Leaves"
 }
