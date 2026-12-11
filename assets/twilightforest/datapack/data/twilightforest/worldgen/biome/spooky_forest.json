@@ -2,13 +2,51 @@
   "attributes": {
     "minecraft:gameplay/natural_mob_spawns": {
       "argument": {
-        "spawn_costs": {},
+        "spawn_costs": {
+          "minecraft:skeleton": {
+            "charge": 0.85,
+            "energy_budget": 0.25
+          },
+          "minecraft:spider": {
+            "charge": 0.75,
+            "energy_budget": 0.25
+          }
+        },
         "spawns_by_category": {
-          "ambient": [],
+          "ambient": [
+            {
+              "type": "minecraft:bat",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 4,
+                "min_inclusive": 2
+              },
+              "weight": 20
+            }
+          ],
           "axolotls": [],
           "creature": [],
           "misc": [],
-          "monster": [],
+          "monster": [
+            {
+              "type": "minecraft:spider",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 50
+            },
+            {
+              "type": "minecraft:skeleton",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 20
+            }
+          ],
           "underground_water_creature": [],
           "water_ambient": [],
           "water_creature": []

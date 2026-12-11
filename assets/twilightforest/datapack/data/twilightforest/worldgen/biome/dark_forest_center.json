@@ -16,6 +16,7 @@
       },
       "modifier": "overlay"
     },
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.05,
     "minecraft:visual/sky_color": "#000000",
     "minecraft:visual/fog_color": "#493000",
     "minecraft:visual/sky_light_factor": 0.24

@@ -2,13 +2,91 @@
   "attributes": {
     "minecraft:gameplay/natural_mob_spawns": {
       "argument": {
-        "spawn_costs": {},
+        "spawn_costs": {
+          "minecraft:creeper": {
+            "charge": 0.35,
+            "energy_budget": 0.15
+          },
+          "minecraft:enderman": {
+            "charge": 0.4,
+            "energy_budget": 0.15
+          },
+          "minecraft:skeleton": {
+            "charge": 0.3,
+            "energy_budget": 0.15
+          },
+          "minecraft:slime": {
+            "charge": 0.2,
+            "energy_budget": 0.15
+          },
+          "minecraft:spider": {
+            "charge": 0.2,
+            "energy_budget": 0.15
+          },
+          "minecraft:zombie": {
+            "charge": 0.2,
+            "energy_budget": 0.15
+          }
+        },
         "spawns_by_category": {
-          "ambient": [],
+          "ambient": [
+            {
+              "type": "minecraft:bat",
+              "count": 1,
+              "weight": 10
+            }
+          ],
           "axolotls": [],
           "creature": [],
           "misc": [],
-          "monster": [],
+          "monster": [
+            {
+              "type": "minecraft:spider",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 3,
+                "min_inclusive": 2
+              },
+              "weight": 10
+            },
+            {
+              "type": "minecraft:zombie",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 10
+            },
+            {
+              "type": "minecraft:skeleton",
+              "count": 1,
+              "weight": 10
+            },
+            {
+              "type": "minecraft:creeper",
+              "count": 1,
+              "weight": 1
+            },
+            {
+              "type": "minecraft:slime",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 4,
+                "min_inclusive": 2
+              },
+              "weight": 10
+            },
+            {
+              "type": "minecraft:enderman",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 1
+            }
+          ],
           "underground_water_creature": [],
           "water_ambient": [],
           "water_creature": []

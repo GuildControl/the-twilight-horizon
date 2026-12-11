@@ -248,6 +248,21 @@ def modern_biomes(jar_path: Path) -> dict[str, str]:
             source = read(jar, path)
             biome = convert_biome(Path(path).stem, source)
             biome["features"] = biome_features(jar, source["features"], features)
+            spawn_key = "minecraft:gameplay/natural_mob_spawns"
+            source_spawns = source["attributes"].get(spawn_key, {}).get("argument", {})
+            target_spawns = biome["attributes"][spawn_key]["argument"]
+            target_spawns["spawn_costs"] = {
+                entity: cost for entity, cost in source_spawns.get("spawn_costs", {}).items()
+                if entity.startswith("minecraft:")
+            }
+            for category, entries in target_spawns["spawns_by_category"].items():
+                entries.extend(
+                    entry for entry in source_spawns.get("spawns_by_category", {}).get(category, [])
+                    if entry["type"].startswith("minecraft:")
+                )
+            probability_key = "minecraft:gameplay/creature_world_gen_spawn_probability"
+            if probability_key in source["attributes"]:
+                biome["attributes"][probability_key] = source["attributes"][probability_key]
             if source.get("carvers") == "twilightforest:tf_caves":
                 biome["carvers"] = ["twilightforest:tf_caves"]
             for name in ("sky_color", "fog_color", "water_fog_color", "sky_light_factor"):

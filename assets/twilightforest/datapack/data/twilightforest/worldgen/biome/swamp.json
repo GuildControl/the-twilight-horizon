@@ -2,13 +2,28 @@
   "attributes": {
     "minecraft:gameplay/natural_mob_spawns": {
       "argument": {
-        "spawn_costs": {},
+        "spawn_costs": {
+          "minecraft:zombie": {
+            "charge": 0.7,
+            "energy_budget": 0.15
+          }
+        },
         "spawns_by_category": {
           "ambient": [],
           "axolotls": [],
           "creature": [],
           "misc": [],
-          "monster": [],
+          "monster": [
+            {
+              "type": "minecraft:zombie",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 10
+            }
+          ],
           "underground_water_creature": [],
           "water_ambient": [],
           "water_creature": []
