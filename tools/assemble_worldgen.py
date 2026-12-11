@@ -176,6 +176,21 @@ TREE_PLACEMENTS = {
     "tree/selector/vanilla_trees",
 }
 
+PLANT_PLACEMENTS = {
+    "dense_ferns",
+    "dense_large_ferns",
+    "fiddlehead",
+    "flower_placer",
+    "flower_placer_alt",
+    "mayapple",
+    "patch_grass_badlands",
+    "patch_grass_forest",
+    "patch_grass_jungle",
+    "patch_grass_savanna",
+    "patch_grass_taiga",
+    "patch_grass_taiga_2",
+}
+
 
 def compatible_tree_feature(feature: dict) -> dict:
     if "decorators" in feature:
@@ -199,22 +214,30 @@ def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
                 supported.append(identifier)
                 continue
             is_tree = name in TREE_PLACEMENTS
-            if namespace != "twilightforest" or not (is_tree or name.startswith(("legacy_", "small_"))):
+            is_plant = name in PLANT_PLACEMENTS
+            if namespace != "twilightforest" or not (
+                is_tree or is_plant or name.startswith(("legacy_", "small_"))
+            ):
                 continue
             placed_path = f"data/{namespace}/worldgen/placed_feature/{name}.json"
             placed = read(jar, placed_path)
             feature_namespace, feature_name = placed["feature"].split(":", 1)
+            if is_tree or is_plant:
+                # The pin has no decoder for the Java structure-exclusion modifier.
+                placed["placement"] = [
+                    modifier for modifier in placed["placement"]
+                    if modifier["type"] != "twilightforest:no_structure"
+                ]
+            if is_plant and feature_namespace == "minecraft":
+                features[placed_path] = placed
+                supported.append(identifier)
+                continue
             if feature_namespace != namespace:
                 continue
             feature_dir = f"data/{namespace}/worldgen/feature"
             feature_path = f"{feature_dir}/{feature_name}.json"
             feature = read(jar, feature_path)
             if is_tree:
-                # The pin has no decoder for the Java structure-exclusion modifier.
-                placed["placement"] = [
-                    modifier for modifier in placed["placement"]
-                    if modifier["type"] != "twilightforest:no_structure"
-                ]
                 for modifier in placed["placement"]:
                     predicate = modifier.get("predicate", {})
                     if predicate.get("state") == "twilightforest:twilight_oak_sapling":
@@ -227,7 +250,7 @@ def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
                         if choice_namespace == namespace:
                             path = f"{feature_dir}/{choice_name}.json"
                             features[path] = compatible_tree_feature(read(jar, path))
-            elif feature["type"] != "minecraft:ore" or placed["feature"] != identifier:
+            elif feature["type"] != ("minecraft:simple_block" if is_plant else "minecraft:ore"):
                 continue
             features[placed_path] = placed
             features[feature_path] = feature
@@ -248,9 +271,34 @@ def modern_biomes(jar_path: Path) -> dict[str, str]:
             source = read(jar, path)
             biome = convert_biome(Path(path).stem, source)
             biome["features"] = biome_features(jar, source["features"], features)
+            spawn_key = "minecraft:gameplay/natural_mob_spawns"
+            source_spawns = source["attributes"].get(spawn_key, {}).get("argument", {})
+            target_spawns = biome["attributes"][spawn_key]["argument"]
+            target_spawns["spawn_costs"] = {
+                entity: cost for entity, cost in source_spawns.get("spawn_costs", {}).items()
+                if entity.startswith("minecraft:")
+            }
+            for category, entries in target_spawns["spawns_by_category"].items():
+                entries.extend(
+                    entry for entry in source_spawns.get("spawns_by_category", {}).get(category, [])
+                    if entry["type"].startswith("minecraft:")
+                )
+            probability_key = "minecraft:gameplay/creature_world_gen_spawn_probability"
+            if probability_key in source["attributes"]:
+                biome["attributes"][probability_key] = source["attributes"][probability_key]
             if source.get("carvers") == "twilightforest:tf_caves":
                 biome["carvers"] = ["twilightforest:tf_caves"]
-            for name in ("sky_color", "fog_color", "water_fog_color", "sky_light_factor"):
+            for name in (
+                "sky_color",
+                "fog_color",
+                "water_fog_color",
+                "sky_light_factor",
+                "cloud_color",
+                "fog_start_distance",
+                "fog_end_distance",
+                "sky_fog_end_distance",
+                "water_fog_end_distance",
+            ):
                 key = f"minecraft:visual/{name}"
                 if key in source["attributes"]:
                     biome["attributes"][key] = source["attributes"][key]

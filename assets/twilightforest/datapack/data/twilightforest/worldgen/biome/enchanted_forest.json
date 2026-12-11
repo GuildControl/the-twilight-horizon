@@ -6,7 +6,18 @@
         "spawns_by_category": {
           "ambient": [],
           "axolotls": [],
-          "creature": [],
+          "creature": [
+            {
+              "type": "minecraft:chicken",
+              "count": 4,
+              "weight": 10
+            },
+            {
+              "type": "minecraft:wolf",
+              "count": 4,
+              "weight": 5
+            }
+          ],
           "misc": [],
           "monster": [],
           "underground_water_creature": [],
@@ -16,6 +27,7 @@
       },
       "modifier": "overlay"
     },
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.15,
     "minecraft:visual/sky_color": "#20224a",
     "minecraft:visual/fog_color": "#c0ffd8",
     "minecraft:visual/water_fog_color": "#050533"
@@ -55,7 +67,11 @@
     [],
     [
       "minecraft:patch_grass_badlands",
-      "minecraft:patch_sugar_cane"
+      "minecraft:patch_sugar_cane",
+      "twilightforest:dense_ferns",
+      "twilightforest:dense_large_ferns",
+      "twilightforest:flower_placer",
+      "twilightforest:fiddlehead"
     ],
     [
       "minecraft:freeze_top_layer"
