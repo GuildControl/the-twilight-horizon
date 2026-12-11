@@ -166,16 +166,46 @@ def read(jar: zipfile.ZipFile, name: str) -> dict:
     return json.loads(jar.read(name))
 
 
+def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
+    """Keep built-in placements and the original stone and ore distributions."""
+    result = []
+    for step in steps:
+        identifiers = [step] if isinstance(step, str) else step
+        supported = []
+        for identifier in identifiers:
+            namespace, name = identifier.split(":", 1)
+            if namespace == "minecraft":
+                supported.append(identifier)
+                continue
+            if namespace != "twilightforest" or not name.startswith(("legacy_", "small_")):
+                continue
+            placed_path = f"data/{namespace}/worldgen/placed_feature/{name}.json"
+            placed = read(jar, placed_path)
+            if placed["feature"] != identifier:
+                continue
+            feature_path = f"data/{namespace}/worldgen/feature/{name}.json"
+            feature = read(jar, feature_path)
+            if feature["type"] != "minecraft:ore":
+                continue
+            features[placed_path] = placed
+            features[feature_path] = feature
+            supported.append(identifier)
+        result.append(supported)
+    return result
+
+
 def modern_biomes(jar_path: Path) -> dict[str, str]:
-    """Carry climate and supported colors from the Minecraft 26.3 JAR."""
+    """Carry climate, carvers and supported decoration from the Minecraft 26.3 JAR."""
     prefix = "data/twilightforest/worldgen/biome/"
     paths = {}
+    features = {}
     with zipfile.ZipFile(jar_path) as jar:
         for path in sorted(jar.namelist()):
             if not path.startswith(prefix) or not path.endswith(".json"):
                 continue
             source = read(jar, path)
             biome = convert_biome(Path(path).stem, source)
+            biome["features"] = biome_features(jar, source["features"], features)
             if source.get("carvers") == "twilightforest:tf_caves":
                 biome["carvers"] = ["twilightforest:tf_caves"]
             for name in ("sky_color", "fog_color", "water_fog_color", "sky_light_factor"):
@@ -188,6 +218,8 @@ def modern_biomes(jar_path: Path) -> dict[str, str]:
             paths[f"assets/twilightforest/datapack/{path}"] = json.dumps(biome, indent=2) + "\n"
     if len(paths) != 22:
         raise ValueError(f"expected 22 Twilight Forest 4.11 biomes, found {len(paths)}")
+    for path, feature in features.items():
+        paths[f"assets/twilightforest/datapack/{path}"] = json.dumps(feature, indent=2) + "\n"
     with zipfile.ZipFile(jar_path) as jar:
         cave = read(jar, "data/twilightforest/worldgen/carver/tf_caves.json")
     # Horizon's public carver registry currently decodes vanilla cave/canyon.
