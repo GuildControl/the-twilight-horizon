@@ -7,6 +7,7 @@ use crate::grid::{self, Grid};
 
 const TERRAIN_ID: &str = "twilightforest:biome_driven_terrain";
 const NOISE_ID: &str = "twilightforest:biome_driven_noise";
+const ARRIVAL_ID: &str = "twilightforest:arrival_plateau";
 const BLEND_RADIUS: f64 = 8.75;
 
 thread_local! {
@@ -16,6 +17,7 @@ thread_local! {
 pub fn register(registrar: &mut dyn Registrar) {
     registrar.register_density_function_type(TERRAIN_ID, RouterType::Terrain);
     registrar.register_density_function_type(NOISE_ID, RouterType::Noise);
+    registrar.register_density_function_type(ARRIVAL_ID, ArrivalPlateau);
 }
 
 #[derive(Clone, Copy)]
@@ -98,6 +100,29 @@ impl DensityFunction for Router {
     }
 }
 
+struct ArrivalPlateau;
+
+impl DensityFunctionType for ArrivalPlateau {
+    fn decode(&self, _: &str) -> Result<Arc<dyn DensityFunction>, String> {
+        Ok(Arc::new(Self))
+    }
+}
+
+impl DensityFunction for ArrivalPlateau {
+    fn range(&self) -> [f32; 2] {
+        [0.0, 1.0]
+    }
+
+    fn varies_with_y(&self) -> bool {
+        false
+    }
+
+    fn sample(&self, [x, _, z]: [i32; 3], _: i64) -> f32 {
+        let distance = crate::terrain::distance_to_arrival(x, z);
+        (1.0 - distance.saturating_sub(4) as f32 / 12.0).clamp(0.0, 1.0)
+    }
+}
+
 /// 26.3's BiomeDensitySource blends the existing quart grid into block columns.
 /// The loop order and f32 accumulators match TerrainSampler.sampleTerrain.
 pub fn landscape(grid: &mut Grid, x: i32, z: i32) -> (f32, f32) {
@@ -131,6 +156,15 @@ pub fn landscape(grid: &mut Grid, x: i32, z: i32) -> (f32, f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_plateau_flattens_the_landing_and_leaves_distant_terrain_untouched() {
+        let [x, y, z] = crate::terrain::arrival().map(|pos| pos.floor() as i32);
+        assert_eq!(ArrivalPlateau.sample([x, y, z], 1), 1.0);
+        assert_eq!(ArrivalPlateau.sample([x + 3, y, z + 1], 1), 1.0);
+        assert_eq!(ArrivalPlateau.sample([x - 10, y, z], 1), 0.5);
+        assert_eq!(ArrivalPlateau.sample([x, y, z + 16], 1), 0.0);
+    }
 
     #[test]
     fn decodes_the_two_jar_router_nodes_and_samples_a_seed_in_any_order() {

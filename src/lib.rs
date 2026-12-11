@@ -60,6 +60,10 @@ impl Hooks for Mod {
         dimension::register(r);
     }
 
+    fn chunk_load(&self, host: &mut dyn ServerHost, event: &mut mod_api::ChunkLoadEvent<'_>) {
+        terrain::chunk_loaded(host, event);
+    }
+
     fn register_entity_renderers(
         &self,
         _: &RegistrationContext,

@@ -1,4 +1,7 @@
-use mod_api::{BlockKey, ChunkAccess, ChunkGenerator, Registrar, VanillaStages};
+use mod_api::{
+    BlockKey, BlockUpdateFlags, ChunkAccess, ChunkGenerator, ChunkLoadEvent, Registrar, ServerHost,
+    VanillaStages,
+};
 
 use crate::grid::{Biome, Grid};
 
@@ -6,6 +9,39 @@ const SEA_LEVEL: i32 = 0;
 const LANDING_X: i32 = 8200;
 const LANDING_Z: i32 = 8200;
 const LANDING_Y: i32 = 10;
+
+const RETURN_PORTAL: [[i32; 3]; 4] = [
+    [LANDING_X + 2, LANDING_Y, LANDING_Z],
+    [LANDING_X + 2, LANDING_Y, LANDING_Z + 1],
+    [LANDING_X + 3, LANDING_Y, LANDING_Z],
+    [LANDING_X + 3, LANDING_Y, LANDING_Z + 1],
+];
+
+pub fn chunk_loaded(host: &mut dyn ServerHost, event: &ChunkLoadEvent<'_>) {
+    if !event.new
+        || event.dimension != crate::dimension::DIMENSION
+        || event.chunk != [LANDING_X >> 4, LANDING_Z >> 4]
+    {
+        return;
+    }
+    let (Some(level), Some(portal), Some(air)) = (
+        host.level(event.dimension),
+        host.block_state_id(crate::runtime::PORTAL_BLOCK),
+        host.block_key("minecraft:air"),
+    ) else {
+        return;
+    };
+    for pos in RETURN_PORTAL {
+        if level.block(host, pos) == Some(air) {
+            let _ = level.set_block(
+                host,
+                pos,
+                portal,
+                BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS,
+            );
+        }
+    }
+}
 
 pub fn arrival() -> [f64; 3] {
     [
@@ -110,9 +146,7 @@ impl ChunkGenerator for TwilightTerrain {
                 {
                     trees.push((x, top, z));
                 }
-                if (LANDING_X + 2..=LANDING_X + 3).contains(&x)
-                    && (LANDING_Z..=LANDING_Z + 1).contains(&z)
-                {
+                if RETURN_PORTAL.contains(&[x, LANDING_Y, z]) {
                     chunk.set_block([x, LANDING_Y, z], portal);
                 }
             }

@@ -201,7 +201,26 @@ def modern_density(jar_path: Path) -> dict[str, str]:
         path = f"{namespace}noise_settings/twilight_noise_gen.json"
         settings = read(jar, path)
         del settings["aquifers"]
+        rule = settings["material_rule"]
         settings["material_rule"] = "twilightforest:twilight_noise_gen"
+        paths[pack + f"{namespace}material_rule/twilight_noise_gen.json"] = (
+            json.dumps(rule, indent=2) + "\n"
+        )
+        for field in ("chunk_surface_level", "final_density"):
+            original = settings["noise_router"][field]
+            settings["noise_router"][field] = {
+                "type": "minecraft:lerp",
+                "alpha": {"type": "twilightforest:arrival_plateau"},
+                "first": original,
+                "second": {
+                    "type": "minecraft:gradient",
+                    "axis": "y",
+                    "from_coordinate": 9,
+                    "from_value": 0.5,
+                    "to_coordinate": 10,
+                    "to_value": -0.5,
+                },
+            }
         paths[pack + path] = json.dumps(settings, indent=2) + "\n"
     return paths
 
