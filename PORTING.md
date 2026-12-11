@@ -18,4 +18,5 @@
 
 - `cargo horizon-mod build` получил подписанный SDK и создал `target/horizon-mod/twilightforest.hmod` с таблицей `uses.json`. `cargo horizon-mod check` принял пакет, а `cargo horizon-mod fits` подтвердил целевую сборку `11cd443`. SHA-256 пакета `e20a89db43a26251ce373dd37514872a4ed0f9c676a30cec9f8bbe87a2e60d43`.
 - Все 37 Rust-тестов прошли на Windows с SDK `11cd443`.
+- Лаунчер Windows собрал `twilightforest` из распакованного пакета в изолированном экземпляре и выбрал сборку `native-11cd443-8bb8c2274ccc`.
 - Таблица API позволяет лаунчеру сверить совместимость с другими сборками. В альфе 0.2.3-alpha.1 такой таблицы не было, и лаунчер принимал её только на `0b14f8a`.
