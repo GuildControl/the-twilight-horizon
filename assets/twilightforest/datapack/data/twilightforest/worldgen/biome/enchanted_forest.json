@@ -70,7 +70,8 @@
       "minecraft:patch_sugar_cane",
       "twilightforest:dense_ferns",
       "twilightforest:dense_large_ferns",
-      "twilightforest:flower_placer"
+      "twilightforest:flower_placer",
+      "twilightforest:fiddlehead"
     ],
     [
       "minecraft:freeze_top_layer"

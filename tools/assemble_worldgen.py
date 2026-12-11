@@ -179,8 +179,10 @@ TREE_PLACEMENTS = {
 PLANT_PLACEMENTS = {
     "dense_ferns",
     "dense_large_ferns",
+    "fiddlehead",
     "flower_placer",
     "flower_placer_alt",
+    "mayapple",
     "patch_grass_badlands",
     "patch_grass_forest",
     "patch_grass_jungle",

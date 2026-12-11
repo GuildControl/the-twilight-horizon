@@ -9,5 +9,7 @@
   "advancement.twilightforest.kill_naga.desc": "Победите Нагу или получите одну из наград за бой.",
   "block.twilightforest.twilight_oak_log": "Бревно сумеречного дуба",
   "block.twilightforest.twilight_oak_leaves": "Листва сумеречного дуба",
-  "block.twilightforest.twilight_oak_sapling": "Саженец сумеречного дуба"
+  "block.twilightforest.twilight_oak_sapling": "Саженец сумеречного дуба",
+  "block.twilightforest.mayapple": "Подофилл",
+  "block.twilightforest.fiddlehead": "Побег папоротника"
 }
