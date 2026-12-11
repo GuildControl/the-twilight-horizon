@@ -55,6 +55,7 @@
       "minecraft:patch_tall_grass",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_large_fern",
+      "twilightforest:tree/selector/vanilla_trees",
       "twilightforest:tree/oak_bush_dense"
     ],
     [

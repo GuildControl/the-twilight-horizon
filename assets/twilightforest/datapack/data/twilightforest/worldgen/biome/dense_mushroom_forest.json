@@ -54,6 +54,9 @@
     [
       "minecraft:patch_tall_grass",
       "minecraft:patch_sugar_cane",
+      "twilightforest:tree/selector/vanilla_trees",
+      "twilightforest:tree/twilight_oak_tree",
+      "twilightforest:tree/large_twilight_oak_tree",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:brown_mushroom_taiga",

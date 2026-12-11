@@ -54,6 +54,9 @@
     [
       "minecraft:patch_tall_grass",
       "minecraft:patch_sugar_cane",
+      "twilightforest:tree/selector/vanilla_trees",
+      "twilightforest:tree/twilight_oak_tree",
+      "twilightforest:tree/large_twilight_oak_tree",
       "minecraft:patch_pumpkin",
       "minecraft:flower_forest_flowers"
     ],

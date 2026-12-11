@@ -167,10 +167,24 @@ def read(jar: zipfile.ZipFile, name: str) -> dict:
 
 
 TREE_PLACEMENTS = {
+    "tree/large_twilight_oak_tree",
     "tree/oak_bush",
     "tree/oak_bush_dense",
+    "tree/savannah_oak_tree",
+    "tree/twilight_oak_tree",
     "tree/selector/highlands_trees",
+    "tree/selector/vanilla_trees",
 }
+
+
+def compatible_tree_feature(feature: dict) -> dict:
+    if "decorators" in feature:
+        # Root decorators need the port's root blocks and a native implementation.
+        feature["decorators"] = [
+            decorator for decorator in feature["decorators"]
+            if decorator["type"] != "twilightforest:tree_roots"
+        ]
+    return feature
 
 
 def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
@@ -201,13 +215,18 @@ def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
                     modifier for modifier in placed["placement"]
                     if modifier["type"] != "twilightforest:no_structure"
                 ]
+                for modifier in placed["placement"]:
+                    predicate = modifier.get("predicate", {})
+                    if predicate.get("state") == "twilightforest:twilight_oak_sapling":
+                        predicate["state"] = "minecraft:oak_sapling"
+                feature = compatible_tree_feature(feature)
                 if feature["type"] == "minecraft:random_selector":
                     choices = [feature["default"], *(item["feature"] for item in feature["features"])]
                     for choice in choices:
                         choice_namespace, choice_name = choice["feature"].split(":", 1)
                         if choice_namespace == namespace:
                             path = f"{feature_dir}/{choice_name}.json"
-                            features[path] = read(jar, path)
+                            features[path] = compatible_tree_feature(read(jar, path))
             elif feature["type"] != "minecraft:ore" or placed["feature"] != identifier:
                 continue
             features[placed_path] = placed
