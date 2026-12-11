@@ -51,9 +51,9 @@ impl StructureType for Courtyard {
         if crate::terrain::distance_to_arrival(x, z) <= RADIUS as u32 + 16 {
             return None;
         }
-        let mut grid = crate::grid::Grid::new(seed);
-        let heights = [(0, 0), (-24, 0), (24, 0), (0, -24), (0, 24)]
-            .map(|(dx, dz)| crate::terrain::height(&mut grid, seed, x + dx, z + dz));
+        let heights = [(0, 0), (-24, 0), (24, 0), (0, -24), (0, 24)].map(|(dx, dz)| {
+            context.base_height(x + dx, z + dz, mod_api::HeightmapType::WorldSurfaceWg) - 1
+        });
         let floor = (heights.iter().sum::<i32>().div_euclid(5) + 2).max(context.sea_level() + 2);
         if floor <= context.min_y() + 16
             || floor > context.max_y() - 24

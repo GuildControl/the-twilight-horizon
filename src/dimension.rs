@@ -24,7 +24,7 @@ use crate::grid::{self, Biome, CARRIED};
 pub const DIMENSION: &str = grid::DIMENSION;
 /// The mod's biome source (`"biome_source": {"type": "twilightforest:twilight_biomes"}`).
 pub const BIOME_SOURCE: &str = "twilightforest:twilight_biomes";
-/// The chunk generator this slice registers in place of the jar's expressible terrain.
+/// Keep the earlier generator registered for world stems saved with its ID.
 pub const CHUNK_GENERATOR: &str = "twilightforest:twilight_terrain";
 /// The jar's noise settings, carried converted for the surface rule and a later terrain slice.
 pub const NOISE_SETTINGS: &str = "twilightforest:twilight_noise_gen";
@@ -91,9 +91,7 @@ pub fn settings() -> DimensionSettings {
         // "has_skylight": true, "has_ceiling": false
         has_skylight: true,
         has_ceiling: false,
-        // "generator": {"type": "minecraft:noise", "settings": "twilightforest:twilight_noise_gen"},
-        // with the biome source below; see `TwilightTerrain` for why the generator is this mod's.
-        generator: CHUNK_GENERATOR.to_owned(),
+        generator: "minecraft:noise".to_owned(),
         noise_settings: NOISE_SETTINGS.to_owned(),
         biome: grid::DEFAULT.id().to_owned(),
         mod_biome_source: Some(BIOME_SOURCE.to_owned()),
@@ -122,8 +120,8 @@ pub fn settings() -> DimensionSettings {
         bed_can_sleep: "never".to_owned(),
         bed_can_set_spawn: "always".to_owned(),
         bed_destroy_on_use: false,
-        // The jar's `noise_settings` say `"sea_level": 0`, and a mod generator has to state it:
-        // the game cannot read a sea level from a generator's terrain.
+        // The noise generator takes this from the JAR's settings. Saved worlds
+        // using the earlier custom generator still need an explicit sea level.
         sea_level: Some(0),
         ..DimensionSettings::default()
     }
@@ -132,6 +130,7 @@ pub fn settings() -> DimensionSettings {
 /// Once, at startup: the biome source, the chunk generator and the dimension, in that order, so
 /// the dimension can name both.
 pub fn register(r: &mut dyn Registrar) {
+    crate::density::register(r);
     r.register_biome_source(BIOME_SOURCE, TwilightBiomes::default());
     let terrain = crate::terrain::TwilightTerrain::new(r);
     r.register_chunk_generator(CHUNK_GENERATOR, terrain);
@@ -255,7 +254,7 @@ mod tests {
         assert_eq!(settings.bed_can_set_spawn, "always");
         assert_eq!(settings.sea_level, Some(0));
         assert_eq!(settings.mod_biome_source.as_deref(), Some(BIOME_SOURCE));
-        assert_eq!(settings.generator, CHUNK_GENERATOR);
+        assert_eq!(settings.generator, "minecraft:noise");
     }
 
     #[test]

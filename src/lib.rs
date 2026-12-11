@@ -15,6 +15,7 @@
 //! publishable under the same licence with this source.
 
 mod courtyard;
+mod density;
 pub mod dimension;
 pub mod grid;
 mod naga;
@@ -57,6 +58,10 @@ impl Hooks for Mod {
         naga::register(r);
         courtyard::register(r);
         dimension::register(r);
+    }
+
+    fn chunk_load(&self, host: &mut dyn ServerHost, event: &mut mod_api::ChunkLoadEvent<'_>) {
+        terrain::chunk_loaded(host, event);
     }
 
     fn register_entity_renderers(

@@ -189,6 +189,42 @@ def modern_biomes(jar_path: Path) -> dict[str, str]:
     return paths
 
 
+def modern_density(jar_path: Path) -> dict[str, str]:
+    """Carry the Java density graph without its nested aquifer extension."""
+    namespace = "data/twilightforest/worldgen/"
+    pack = "assets/twilightforest/datapack/"
+    paths = {}
+    with zipfile.ZipFile(jar_path) as jar:
+        for node in ("raw_biome_terrain", "raw_biome_noise", "forested_terrain"):
+            path = f"{namespace}density_function/{node}.json"
+            paths[pack + path] = json.dumps(read(jar, path), indent=2) + "\n"
+        path = f"{namespace}noise_settings/twilight_noise_gen.json"
+        settings = read(jar, path)
+        del settings["aquifers"]
+        rule = settings["material_rule"]
+        settings["material_rule"] = "twilightforest:twilight_noise_gen"
+        paths[pack + f"{namespace}material_rule/twilight_noise_gen.json"] = (
+            json.dumps(rule, indent=2) + "\n"
+        )
+        for field in ("chunk_surface_level", "final_density"):
+            original = settings["noise_router"][field]
+            settings["noise_router"][field] = {
+                "type": "minecraft:lerp",
+                "alpha": {"type": "twilightforest:arrival_plateau"},
+                "first": original,
+                "second": {
+                    "type": "minecraft:gradient",
+                    "axis": "y",
+                    "from_coordinate": 9,
+                    "from_value": 0.5,
+                    "to_coordinate": 10,
+                    "to_value": -0.5,
+                },
+            }
+        paths[pack + path] = json.dumps(settings, indent=2) + "\n"
+    return paths
+
+
 def build(jar_path: Path) -> dict[str, str]:
     """The files this carry writes, as ``relative path -> text``."""
     files: dict[str, str] = {}
@@ -216,12 +252,19 @@ def main() -> int:
     parser.add_argument("--jar", type=Path, default=DEFAULT_JAR)
     parser.add_argument("--out", type=Path, default=PORT)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--modern-biomes", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--modern-biomes", action="store_true")
+    modes.add_argument("--modern-density", action="store_true")
     args = parser.parse_args()
     if not args.jar.is_file():
         print(f"missing jar: {args.jar}", file=sys.stderr)
         return 1
-    files = modern_biomes(args.jar) if args.modern_biomes else build(args.jar)
+    if args.modern_density:
+        files = modern_density(args.jar)
+    elif args.modern_biomes:
+        files = modern_biomes(args.jar)
+    else:
+        files = build(args.jar)
     if args.check:
         differences = [
             name
@@ -237,7 +280,7 @@ def main() -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
     print(f"wrote {len(files)} files into {args.out}")
-    if args.modern_biomes:
+    if args.modern_biomes or args.modern_density:
         return 0
     print("not carried: the 8 other biomes, the jar's carver, its features and its spawners,")
     print("its client grass-colour modifiers, its fixed-time value and its effects id, and the")

@@ -6,7 +6,7 @@
 #
 # Cargo's name and version are not the mod's identity: horizon-mod.toml is.
 name = "twilightforest"
-version = "0.2.3-alpha.6"
+version = "0.2.4-alpha.2"
 edition = "2024"
 license = "LGPL-2.1-or-later"
 description = "The Twilight Forest's portal and dimension for Horizon"
@@ -15,6 +15,6 @@ publish = false
 [dependencies]
 # The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command (the
 # launcher builds against its own copy of the same build). Any other registry dependency must be
-# pinned with `horizon-launcher native-lock .` before building — this port has none on purpose
-# (notes.md, "the glue's one dependency").
+# pinned by the SDK-compatible registry-only lock.
 horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+serde_json = "=1.0.151"
