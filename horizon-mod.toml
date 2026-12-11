@@ -1,6 +1,6 @@
 id = "twilightforest"
 name = "The Twilight Forest"
-version = "0.2.3-alpha.1"
+version = "0.2.3-alpha.2"
 description = """The Twilight Forest's portal and its dimension for Horizon: a water pool that a diamond
 lights into twilightforest:twilight_portal, and twilightforest:twilight_forest registered with the jar's
 own dimension type and a BiomeSource that reproduces twilightforest:twilight_biomes over the jar's
@@ -21,5 +21,5 @@ capabilities = ["registries"]
 
 [native]
 game = "26.3"
-horizon = "0b14f8acfd97fa2c750e42795249dcc981178ca4"
+horizon = "11cd4438f756aa5ed1fb90802dfde0cf7a9e38be"
 mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
