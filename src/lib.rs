@@ -14,6 +14,7 @@
 //! LOCAL-ONLY until the maintainer approves publication (ARCHITECTURE.md §8): LGPL-2.1, rank 1,
 //! publishable under the same licence with this source.
 
+mod canopy;
 mod colors;
 mod courtyard;
 mod density;
@@ -166,6 +167,8 @@ impl Hooks for Mod {
 
     /// Once, at startup: the dimension's biome source, its chunk generator and the level itself.
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
+        let canopy_sapling = r.block_key("twilightforest:canopy_sapling");
+        r.block_part(canopy_sapling, canopy::CanopySapling);
         let log = r.block_key("twilightforest:twilight_oak_log");
         r.block_part(log, TwilightLog("twilightforest:stripped_twilight_oak_log"));
         let wood = r.block_key("twilightforest:twilight_oak_wood");
