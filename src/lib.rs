@@ -89,6 +89,11 @@ impl Hooks for Mod {
                 .resolvers
                 .register(std::sync::Arc::new(colors::TwilightFoliage))
         });
+        colors::GRASS_DELTA.get_or_init(|| {
+            event
+                .resolvers
+                .register(std::sync::Arc::new(colors::EnchantedGrassDelta))
+        });
     }
 
     fn register_block_tint_sources(
@@ -96,6 +101,26 @@ impl Hooks for Mod {
         _cx: &RegistrationContext,
         event: &mut mod_api::RegisterBlockTintSourcesEvent<'_>,
     ) {
+        for (grass_block, blocks) in [
+            (true, vec!["minecraft:grass_block".into()]),
+            (
+                false,
+                vec![
+                    "minecraft:short_grass".into(),
+                    "minecraft:fern".into(),
+                    "minecraft:potted_fern".into(),
+                    "minecraft:bush".into(),
+                    "twilightforest:fiddlehead".into(),
+                ],
+            ),
+        ] {
+            event.sources.register(
+                vec![mod_api::TintLayer::Source(std::sync::Arc::new(
+                    colors::TwilightGrass { grass_block },
+                ))],
+                blocks,
+            );
+        }
         event.sources.register(
             vec![mod_api::TintLayer::Source(std::sync::Arc::new(
                 colors::TwilightLeaves,

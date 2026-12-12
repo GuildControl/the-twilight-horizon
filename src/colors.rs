@@ -1,4 +1,4 @@
-//! Twilight Forest 4.11.4066's coordinate-dependent enchanted foliage.
+//! Twilight Forest 4.11.4066's coordinate-dependent enchanted biome colours.
 use mod_api::{
     BiomeColorResolver, BlockAndTintGetter, BlockMetadata, BlockState, BlockTintSource,
     ColorResolver, ResolverBiome,
@@ -6,6 +6,63 @@ use mod_api::{
 use std::sync::OnceLock;
 
 pub static FOLIAGE: OnceLock<ColorResolver> = OnceLock::new();
+pub static GRASS_DELTA: OnceLock<ColorResolver> = OnceLock::new();
+
+/// Encodes the old/new blue channels in separate lanes. The other biomes
+/// contribute zero, so their vanilla grass modifiers remain the engine's own.
+pub struct EnchantedGrassDelta;
+
+impl BiomeColorResolver for EnchantedGrassDelta {
+    fn color(&self, biome: &str, info: &ResolverBiome, x: f64, z: f64) -> u32 {
+        if biome != "twilightforest:enchanted_forest" {
+            return 0;
+        }
+        ((info.colors.grass & 255) << 16)
+            | ((enchanted(info.colors.grass, x as i32, z as i32) & 255) << 8)
+    }
+}
+
+fn apply_grass_delta(original: u32, delta: u32) -> u32 {
+    let blue = (original & 255) as i32 - ((delta >> 16) & 255) as i32 + ((delta >> 8) & 255) as i32;
+    (original & 0xFFFF_FF00) | blue.clamp(0, 255) as u32
+}
+
+/// The grass block keeps white terrain particles; plants use their world tint.
+pub struct TwilightGrass {
+    pub grass_block: bool,
+}
+
+impl BlockTintSource for TwilightGrass {
+    fn color(&self, _: &BlockState, _: &dyn BlockMetadata) -> u32 {
+        0xFF7C_BD6B
+    }
+
+    fn color_in_world(
+        &self,
+        _: &BlockState,
+        _: &dyn BlockMetadata,
+        level: &dyn BlockAndTintGetter,
+        pos: [i32; 3],
+    ) -> u32 {
+        let original = level.block_tint(pos, ColorResolver::Grass);
+        let delta = level.block_tint(pos, *GRASS_DELTA.get().expect("grass resolver registered"));
+        apply_grass_delta(original, delta)
+    }
+
+    fn color_as_terrain_particle(
+        &self,
+        state: &BlockState,
+        metadata: &dyn BlockMetadata,
+        level: &dyn BlockAndTintGetter,
+        pos: [i32; 3],
+    ) -> u32 {
+        if self.grass_block {
+            0xFFFF_FFFF
+        } else {
+            self.color_in_world(state, metadata, level, pos)
+        }
+    }
+}
 
 pub struct TwilightFoliage;
 
@@ -67,6 +124,30 @@ impl BlockTintSource for TwilightLeaves {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn grass_delta_preserves_vanilla_colors_and_replaces_only_blue() {
+        for color in [0xFF4C_763C, 0xFF6A_7039, 0xFF12_34FF, 0xFF00_0000] {
+            assert_eq!(apply_grass_delta(color, 0), color);
+        }
+        assert_eq!(apply_grass_delta(0xFF00_FFFF, 0xFF_0000), 0xFF00_FF00);
+        assert_eq!(apply_grass_delta(0xFF00_FFFF, 0xFF_FF00), 0xFF00_FFFF);
+    }
+
+    #[test]
+    fn grass_boundary_rounding_is_at_most_one_blue_step() {
+        // A 3x3 blend with four enchanted and five unchanged columns.
+        for enchanted_blue_sum in 0..=4 * 255 {
+            for other_blue_sum in (0..=5 * 255).step_by(17) {
+                let original = 0xFF12_3400 | ((4 * 255 + other_blue_sum) / 9);
+                let delta = ((4 * 255 / 9) << 16) | ((enchanted_blue_sum / 9) << 8);
+                let actual = apply_grass_delta(original, delta);
+                let expected_blue = (enchanted_blue_sum + other_blue_sum) / 9;
+                assert_eq!(actual & 0xFFFF_FF00, 0xFF12_3400);
+                assert!((actual & 255).abs_diff(expected_blue) <= 1);
+            }
+        }
+    }
 
     #[test]
     fn foliage_resolver_keeps_other_biomes_base_colors() {
