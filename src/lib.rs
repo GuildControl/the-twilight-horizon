@@ -52,7 +52,7 @@ struct Mod {
     ticks: Mutex<BTreeMap<u128, u32>>,
 }
 
-struct TwilightLog;
+struct TwilightLog(&'static str);
 
 #[mod_api::horizon_part]
 impl mod_api::BlockPart for TwilightLog {
@@ -71,9 +71,7 @@ impl mod_api::BlockPart for TwilightLog {
             .ok()
             .flatten()
             .unwrap_or("y");
-        *event.final_state = host.block_state_id(&format!(
-            "twilightforest:stripped_twilight_oak_log[axis={axis}]"
-        ));
+        *event.final_state = host.block_state_id(&format!("{}[axis={axis}]", self.0));
         Flow::Continue
     }
 }
@@ -83,7 +81,12 @@ impl Hooks for Mod {
     /// Once, at startup: the dimension's biome source, its chunk generator and the level itself.
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
         let log = r.block_key("twilightforest:twilight_oak_log");
-        r.block_part(log, TwilightLog);
+        r.block_part(log, TwilightLog("twilightforest:stripped_twilight_oak_log"));
+        let wood = r.block_key("twilightforest:twilight_oak_wood");
+        r.block_part(
+            wood,
+            TwilightLog("twilightforest:stripped_twilight_oak_wood"),
+        );
         naga::register(r);
         courtyard::register(r);
         dimension::register(r);
