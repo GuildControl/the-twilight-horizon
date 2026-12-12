@@ -24,6 +24,7 @@ pub mod protection;
 pub mod runtime;
 mod terrain;
 
+use mod_api::HostBlockStates;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
@@ -51,10 +52,38 @@ struct Mod {
     ticks: Mutex<BTreeMap<u128, u32>>,
 }
 
+struct TwilightLog;
+
+#[mod_api::horizon_part]
+impl mod_api::BlockPart for TwilightLog {
+    fn tool_modified_state(
+        &self,
+        host: &dyn mod_api::Host,
+        event: &mut mod_api::ToolModifiedStateEvent<'_>,
+    ) -> Flow {
+        if event.tool.ability != mod_api::ToolAbility::AxeStrip {
+            return Flow::Continue;
+        }
+        let metadata = host.block_states();
+        let axis = event
+            .state
+            .property(&metadata, "axis")
+            .ok()
+            .flatten()
+            .unwrap_or("y");
+        *event.final_state = host.block_state_id(&format!(
+            "twilightforest:stripped_twilight_oak_log[axis={axis}]"
+        ));
+        Flow::Continue
+    }
+}
+
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
     /// Once, at startup: the dimension's biome source, its chunk generator and the level itself.
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
+        let log = r.block_key("twilightforest:twilight_oak_log");
+        r.block_part(log, TwilightLog);
         naga::register(r);
         courtyard::register(r);
         dimension::register(r);
