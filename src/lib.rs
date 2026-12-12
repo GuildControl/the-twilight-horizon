@@ -87,6 +87,16 @@ impl Hooks for Mod {
             wood,
             TwilightLog("twilightforest:stripped_twilight_oak_wood"),
         );
+        let canopy_log = r.block_key("twilightforest:canopy_log");
+        r.block_part(
+            canopy_log,
+            TwilightLog("twilightforest:stripped_canopy_log"),
+        );
+        let canopy_wood = r.block_key("twilightforest:canopy_wood");
+        r.block_part(
+            canopy_wood,
+            TwilightLog("twilightforest:stripped_canopy_wood"),
+        );
         naga::register(r);
         courtyard::register(r);
         dimension::register(r);
