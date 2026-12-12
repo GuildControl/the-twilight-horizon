@@ -17,5 +17,19 @@
   "block.twilightforest.twilight_oak_leaves": "Twilight Oak Leaves",
   "block.twilightforest.twilight_oak_sapling": "Twilight Oak Sapling",
   "block.twilightforest.mayapple": "Mayapple",
-  "block.twilightforest.fiddlehead": "Fiddlehead"
+  "block.twilightforest.fiddlehead": "Fiddlehead",
+  "block.twilightforest.twilight_oak_planks": "Twilight Oak Planks",
+  "block.twilightforest.stripped_twilight_oak_log": "Stripped Twilight Oak Log",
+  "block.twilightforest.twilight_oak_wood": "Twilight Oak Wood",
+  "block.twilightforest.stripped_twilight_oak_wood": "Stripped Twilight Oak Wood",
+  "block.twilightforest.twilight_oak_slab": "Twilight Oak Slab",
+  "block.twilightforest.twilight_oak_stairs": "Twilight Oak Stairs",
+  "block.twilightforest.twilight_oak_fence": "Twilight Oak Fence",
+  "block.twilightforest.twilight_oak_fence_gate": "Twilight Oak Fence Gate",
+  "block.twilightforest.canopy_log": "Canopy Log",
+  "block.twilightforest.canopy_wood": "Canopy Wood",
+  "block.twilightforest.canopy_leaves": "Canopy Leaves",
+  "block.twilightforest.stripped_canopy_log": "Stripped Canopy Log",
+  "block.twilightforest.stripped_canopy_wood": "Stripped Canopy Wood",
+  "block.twilightforest.canopy_planks": "Canopy Planks"
 }

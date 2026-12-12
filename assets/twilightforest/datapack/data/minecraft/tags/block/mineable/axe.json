@@ -1,5 +1,18 @@
 {
   "values": [
-    "twilightforest:twilight_oak_log"
+    "twilightforest:twilight_oak_log",
+    "twilightforest:twilight_oak_planks",
+    "twilightforest:stripped_twilight_oak_log",
+    "twilightforest:twilight_oak_wood",
+    "twilightforest:stripped_twilight_oak_wood",
+    "twilightforest:twilight_oak_slab",
+    "twilightforest:twilight_oak_stairs",
+    "twilightforest:twilight_oak_fence",
+    "twilightforest:twilight_oak_fence_gate",
+    "twilightforest:canopy_log",
+    "twilightforest:canopy_wood",
+    "twilightforest:stripped_canopy_log",
+    "twilightforest:stripped_canopy_wood",
+    "twilightforest:canopy_planks"
   ]
 }

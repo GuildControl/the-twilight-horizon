@@ -174,6 +174,7 @@ TREE_PLACEMENTS = {
     "tree/twilight_oak_tree",
     "tree/selector/highlands_trees",
     "tree/selector/vanilla_trees",
+    "tree/selector/vanilla_mushrooms",
 }
 
 PLANT_PLACEMENTS = {
@@ -240,7 +241,7 @@ def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
             if is_tree:
                 for modifier in placed["placement"]:
                     predicate = modifier.get("predicate", {})
-                    if predicate.get("state") == "twilightforest:twilight_oak_sapling":
+                    if predicate.get("state") == "twilightforest:canopy_sapling":
                         predicate["state"] = "minecraft:oak_sapling"
                 feature = compatible_tree_feature(feature)
                 if feature["type"] == "minecraft:random_selector":
