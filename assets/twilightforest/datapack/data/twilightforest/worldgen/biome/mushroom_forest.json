@@ -77,7 +77,8 @@
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:brown_mushroom_taiga",
-      "minecraft:red_mushroom_taiga"
+      "minecraft:red_mushroom_taiga",
+      "twilightforest:tree/selector/vanilla_mushrooms"
     ],
     [
       "minecraft:freeze_top_layer"
