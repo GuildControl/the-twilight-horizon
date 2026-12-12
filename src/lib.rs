@@ -169,6 +169,13 @@ impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
         let canopy_sapling = r.block_key("twilightforest:canopy_sapling");
         r.block_part(canopy_sapling, canopy::CanopySapling);
+        for id in [
+            "twilightforest:canopy_leaves",
+            "twilightforest:twilight_oak_leaves",
+        ] {
+            let leaves = r.block_key(id);
+            r.block_part(leaves, canopy::TwilightLeaves);
+        }
         let log = r.block_key("twilightforest:twilight_oak_log");
         r.block_part(log, TwilightLog("twilightforest:stripped_twilight_oak_log"));
         let wood = r.block_key("twilightforest:twilight_oak_wood");

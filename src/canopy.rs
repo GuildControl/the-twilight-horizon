@@ -165,6 +165,78 @@ fn geometry(random: &mut LegacyRandom) -> (i32, BTreeMap<Pos, Material>) {
 
 pub struct CanopySapling;
 
+/// On 11cd443 the built-in leaf-distance cache can miss native mod wood,
+/// even when the authoritative merged tag answers correctly. Keep decay,
+/// but calculate distance through the public, current tag service.
+pub struct TwilightLeaves;
+
+fn update_leaf_distance(level: &mut dyn LevelWriteHost, pos: Pos, state: BlockState) -> u8 {
+    let mut distance = 7u8;
+    for delta in [
+        [1, 0, 0],
+        [-1, 0, 0],
+        [0, 1, 0],
+        [0, -1, 0],
+        [0, 0, 1],
+        [0, 0, -1],
+    ] {
+        let Some(neighbour) = level.block_state(add(pos, delta)) else {
+            continue;
+        };
+        let support = if level
+            .block_in_tag(neighbour.block(), "minecraft:prevents_nearby_leaf_decay")
+            == Some(true)
+        {
+            0
+        } else {
+            level
+                .state_property(neighbour, "distance")
+                .and_then(|d| d.parse::<u8>().ok())
+                .unwrap_or(7)
+        };
+        distance = distance.min(support.saturating_add(1));
+    }
+    if level
+        .state_property(state, "distance")
+        .and_then(|d| d.parse::<u8>().ok())
+        != Some(distance)
+        && let Some(next) = level.state_with_property(state, "distance", &distance.to_string())
+    {
+        level.set_block(
+            pos,
+            next,
+            BlockUpdateFlags::CLIENTS | BlockUpdateFlags::NEIGHBORS,
+        );
+    }
+    distance
+}
+
+#[mod_api::horizon_part]
+impl mod_api::BlockPart for TwilightLeaves {
+    fn tick_block(
+        &self,
+        level: &mut dyn LevelWriteHost,
+        event: &mut mod_api::TickBlockEvent,
+    ) -> Flow {
+        update_leaf_distance(level, [event.pos.x, event.pos.y, event.pos.z], event.state);
+        Flow::Cancel
+    }
+
+    fn random_tick(
+        &self,
+        level: &mut dyn LevelWriteHost,
+        event: &mut mod_api::RandomTickEvent,
+    ) -> Flow {
+        let distance =
+            update_leaf_distance(level, [event.pos.x, event.pos.y, event.pos.z], event.state);
+        if distance < 7 {
+            Flow::Cancel
+        } else {
+            Flow::Continue
+        }
+    }
+}
+
 fn advance(level: &mut dyn LevelWriteHost, pos: Pos, state: BlockState) {
     if level.state_property(state, "stage") == Some("0") {
         if let Some(next) = level.state_with_property(state, "stage", "1") {
@@ -286,6 +358,42 @@ impl mod_api::BlockPart for CanopySapling {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn geometry_and_following_random_draw_match_independent_java_oracle() {
+        // Standalone java.util.Random reference, using upstream's explicit rotational
+        // spheroid fill, Mth sine table and branch iterator; excludes tree decorators.
+        for (seed, height, count, expected, next) in [
+            (0, 24, 512, 0xbf76126631e79364u64, -1271440420),
+            (1, 27, 519, 0x0edda0ec1dd77d0b, -1700877091),
+            (42, 25, 627, 0xa7b190c54202d032, 1552504506),
+            (482913, 22, 621, 0x3aa74fcbeaf970e1, -478395315),
+            (-1, 30, 518, 0x6bdc8ff08e1abebc, 2070242114),
+            (i64::MAX, 30, 518, 0x6bdc8ff08e1abebc, 2070242114),
+        ] {
+            let mut random = LegacyRandom::new(seed);
+            let (actual_height, blocks) = geometry(&mut random);
+            let mut hash = 0xcbf29ce484222325u64;
+            for ([x, y, z], material) in &blocks {
+                let kind = match material {
+                    Material::Log => 1i32,
+                    Material::Wood => 2,
+                    Material::Leaf(_) => 3,
+                };
+                for value in [*x, *y, *z, kind] {
+                    for byte in value.to_le_bytes() {
+                        hash = (hash ^ u64::from(byte)).wrapping_mul(0x100000001b3);
+                    }
+                }
+            }
+            assert_eq!(
+                (actual_height, blocks.len(), hash),
+                (height, count, expected),
+                "seed {seed}"
+            );
+            assert_eq!(random.next_int(), next, "random stream after seed {seed}");
+        }
+    }
     #[test]
     fn branch_line_keeps_endpoints_and_java_tie_breaks() {
         assert_eq!(
