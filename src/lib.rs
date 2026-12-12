@@ -14,6 +14,7 @@
 //! LOCAL-ONLY until the maintainer approves publication (ARCHITECTURE.md §8): LGPL-2.1, rank 1,
 //! publishable under the same licence with this source.
 
+mod colors;
 mod courtyard;
 mod density;
 pub mod dimension;
@@ -78,6 +79,34 @@ impl mod_api::BlockPart for TwilightLog {
 
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
+    fn register_color_resolvers(
+        &self,
+        _cx: &RegistrationContext,
+        event: &mut mod_api::RegisterColorResolversEvent<'_>,
+    ) {
+        colors::FOLIAGE.get_or_init(|| {
+            event
+                .resolvers
+                .register(std::sync::Arc::new(colors::TwilightFoliage))
+        });
+    }
+
+    fn register_block_tint_sources(
+        &self,
+        _cx: &RegistrationContext,
+        event: &mut mod_api::RegisterBlockTintSourcesEvent<'_>,
+    ) {
+        event.sources.register(
+            vec![mod_api::TintLayer::Source(std::sync::Arc::new(
+                colors::TwilightLeaves,
+            ))],
+            vec![
+                "twilightforest:twilight_oak_leaves".into(),
+                "twilightforest:canopy_leaves".into(),
+            ],
+        );
+    }
+
     /// Once, at startup: the dimension's biome source, its chunk generator and the level itself.
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
         let log = r.block_key("twilightforest:twilight_oak_log");
