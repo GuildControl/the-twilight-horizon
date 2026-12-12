@@ -241,8 +241,6 @@ def biome_features(jar: zipfile.ZipFile, steps: list, features: dict) -> list:
             if is_tree:
                 for modifier in placed["placement"]:
                     predicate = modifier.get("predicate", {})
-                    if predicate.get("state") == "twilightforest:twilight_oak_sapling":
-                        predicate["state"] = "minecraft:oak_sapling"
                     if predicate.get("state") == "twilightforest:canopy_sapling":
                         predicate["state"] = "minecraft:oak_sapling"
                 feature = compatible_tree_feature(feature)
