@@ -27,23 +27,40 @@ fn apply_grass_delta(original: u32, delta: u32) -> u32 {
     (original & 0xFFFF_FF00) | blue.clamp(0, 255) as u32
 }
 
-/// The grass block keeps white terrain particles; plants use their world tint.
+#[derive(Clone, Copy)]
+pub enum GrassTint {
+    Plant,
+    Block,
+    DoublePlant,
+    SugarCane,
+}
+
+/// Keeps vanilla's lower-half sampling, particle and out-of-world rules.
 pub struct TwilightGrass {
-    pub grass_block: bool,
+    pub mode: GrassTint,
 }
 
 impl BlockTintSource for TwilightGrass {
     fn color(&self, _: &BlockState, _: &dyn BlockMetadata) -> u32 {
-        0xFF7C_BD6B
+        if matches!(self.mode, GrassTint::SugarCane) {
+            0xFFFF_FFFF
+        } else {
+            0xFF7C_BD6B
+        }
     }
 
     fn color_in_world(
         &self,
-        _: &BlockState,
-        _: &dyn BlockMetadata,
+        state: &BlockState,
+        metadata: &dyn BlockMetadata,
         level: &dyn BlockAndTintGetter,
-        pos: [i32; 3],
+        mut pos: [i32; 3],
     ) -> u32 {
+        if matches!(self.mode, GrassTint::DoublePlant)
+            && state.property(metadata, "half").ok().flatten() == Some("upper")
+        {
+            pos[1] -= 1;
+        }
         let original = level.block_tint(pos, ColorResolver::Grass);
         let delta = level.block_tint(pos, *GRASS_DELTA.get().expect("grass resolver registered"));
         apply_grass_delta(original, delta)
@@ -56,7 +73,7 @@ impl BlockTintSource for TwilightGrass {
         level: &dyn BlockAndTintGetter,
         pos: [i32; 3],
     ) -> u32 {
-        if self.grass_block {
+        if matches!(self.mode, GrassTint::Block) {
             0xFFFF_FFFF
         } else {
             self.color_in_world(state, metadata, level, pos)

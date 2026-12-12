@@ -101,10 +101,13 @@ impl Hooks for Mod {
         _cx: &RegistrationContext,
         event: &mut mod_api::RegisterBlockTintSourcesEvent<'_>,
     ) {
-        for (grass_block, blocks) in [
-            (true, vec!["minecraft:grass_block".into()]),
+        for (mode, blocks) in [
             (
-                false,
+                colors::GrassTint::Block,
+                vec!["minecraft:grass_block".into()],
+            ),
+            (
+                colors::GrassTint::Plant,
                 vec![
                     "minecraft:short_grass".into(),
                     "minecraft:fern".into(),
@@ -113,14 +116,35 @@ impl Hooks for Mod {
                     "twilightforest:fiddlehead".into(),
                 ],
             ),
+            (
+                colors::GrassTint::DoublePlant,
+                vec!["minecraft:tall_grass".into(), "minecraft:large_fern".into()],
+            ),
+            (
+                colors::GrassTint::SugarCane,
+                vec!["minecraft:sugar_cane".into()],
+            ),
         ] {
             event.sources.register(
                 vec![mod_api::TintLayer::Source(std::sync::Arc::new(
-                    colors::TwilightGrass { grass_block },
+                    colors::TwilightGrass { mode },
                 ))],
                 blocks,
             );
         }
+        // Only layer 1 (the stems) follows the biome; petals keep their texture colour.
+        event.sources.register(
+            vec![
+                mod_api::VanillaTint::Constant(0xFFFF_FFFF).into(),
+                mod_api::TintLayer::Source(std::sync::Arc::new(colors::TwilightGrass {
+                    mode: colors::GrassTint::Plant,
+                })),
+            ],
+            vec![
+                "minecraft:pink_petals".into(),
+                "minecraft:wildflowers".into(),
+            ],
+        );
         event.sources.register(
             vec![mod_api::TintLayer::Source(std::sync::Arc::new(
                 colors::TwilightLeaves,
