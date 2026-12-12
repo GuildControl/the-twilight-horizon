@@ -9,11 +9,7 @@
           "name": "twilightforest:fiddlehead"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": "minecraft:tool/can_shear"
     }
   ],
   "random_sequence": "twilightforest:blocks/fiddlehead"
