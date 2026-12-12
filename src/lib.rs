@@ -103,6 +103,14 @@ impl Hooks for Mod {
             vec![
                 "twilightforest:twilight_oak_leaves".into(),
                 "twilightforest:canopy_leaves".into(),
+                // Vanilla's biome-foliage sources. Birch and spruce have fixed tints;
+                // cherry, azalea and pale oak are coloured by their textures instead.
+                "minecraft:oak_leaves".into(),
+                "minecraft:jungle_leaves".into(),
+                "minecraft:acacia_leaves".into(),
+                "minecraft:dark_oak_leaves".into(),
+                "minecraft:mangrove_leaves".into(),
+                "minecraft:vine".into(),
             ],
         );
     }

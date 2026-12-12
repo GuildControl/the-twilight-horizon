@@ -69,6 +69,34 @@ mod tests {
     use super::*;
 
     #[test]
+    fn foliage_resolver_keeps_other_biomes_base_colors() {
+        let info = ResolverBiome {
+            temperature: 0.7,
+            downfall: 0.8,
+            colors: mod_api::BiomeColors {
+                grass: 0x11_2233,
+                foliage: 0x44_5566,
+                dry_foliage: 0x77_8899,
+                water: 0xAA_BBCC,
+            },
+        };
+        for biome in [
+            "minecraft:plains",
+            "minecraft:swamp",
+            "twilightforest:dark_forest",
+        ] {
+            assert_eq!(
+                TwilightFoliage.color(biome, &info, -144.0, -144.0),
+                0x44_5566
+            );
+        }
+        assert_eq!(
+            TwilightFoliage.color("twilightforest:enchanted_forest", &info, 8.0, 8.0),
+            0x44_55FF,
+        );
+    }
+
+    #[test]
     fn enchanted_rings_preserve_red_and_green() {
         assert_eq!(enchanted(0x12_3456, 8, 8), 0x12_34FF);
         assert_eq!(enchanted(0x12_3456, 24, 8), 0x12_3400);
