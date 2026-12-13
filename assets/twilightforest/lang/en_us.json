@@ -32,5 +32,8 @@
   "block.twilightforest.stripped_canopy_log": "Stripped Canopy Log",
   "block.twilightforest.stripped_canopy_wood": "Stripped Canopy Wood",
   "block.twilightforest.canopy_planks": "Canopy Planks",
-  "block.twilightforest.canopy_sapling": "Canopy Sapling"
+  "block.twilightforest.canopy_sapling": "Canopy Sapling",
+  "block.twilightforest.root": "Roots",
+  "block.twilightforest.liveroot_block": "Liveroot Block",
+  "item.twilightforest.liveroot": "Liveroot"
 }

@@ -24,6 +24,7 @@ pub mod grid;
 mod naga;
 pub mod portal;
 pub mod protection;
+mod roots;
 pub mod runtime;
 mod terrain;
 

@@ -16,7 +16,7 @@ fn add(a: Pos, b: Pos) -> Pos {
 }
 
 /// Same dominant-axis ties and strict error comparison as VoxelBresenhamIterator.
-fn line(from: Pos, to: Pos) -> Vec<Pos> {
+pub(crate) fn line(from: Pos, to: Pos) -> Vec<Pos> {
     let d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
     let abs = d.map(i32::abs);
     let major = if abs[0] >= abs[1] && abs[0] >= abs[2] {
@@ -248,7 +248,7 @@ fn advance(level: &mut dyn LevelWriteHost, pos: Pos, state: BlockState) {
         return;
     };
     let (height, blocks) = geometry(&mut random);
-    level.set_random(random);
+    level.set_random(random.clone());
     let replaceable = |level: &dyn mod_api::LevelHost, p| {
         let Some(s) = level.block_state(p) else {
             return false;
@@ -305,6 +305,8 @@ fn advance(level: &mut dyn LevelWriteHost, pos: Pos, state: BlockState) {
             BlockUpdateFlags::CLIENTS | BlockUpdateFlags::NEIGHBORS,
         );
     }
+    crate::roots::grow(level, pos, &mut random);
+    level.set_random(random);
 }
 
 #[mod_api::horizon_part]

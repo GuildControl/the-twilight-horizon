@@ -13,6 +13,8 @@
     "twilightforest:canopy_wood",
     "twilightforest:stripped_canopy_log",
     "twilightforest:stripped_canopy_wood",
-    "twilightforest:canopy_planks"
+    "twilightforest:canopy_planks",
+    "twilightforest:root",
+    "twilightforest:liveroot_block"
   ]
 }

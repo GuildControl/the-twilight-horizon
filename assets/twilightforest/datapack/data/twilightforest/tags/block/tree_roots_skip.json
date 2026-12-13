@@ -1,0 +1,16 @@
+{
+  "values": [
+    "#minecraft:logs",
+    "twilightforest:root",
+    "twilightforest:liveroot_block",
+    {
+      "id": "twilightforest:mangrove_root",
+      "required": false
+    },
+    {
+      "id": "twilightforest:time_wood",
+      "required": false
+    },
+    "#minecraft:features_cannot_replace"
+  ]
+}
