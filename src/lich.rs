@@ -4,7 +4,68 @@ use mod_api::{
     BlockEntityTicksEvent, BlockPart, Compound, CubeFace, EntityRenderState, EntityRenderer,
     EntityTickPostEvent, Host, RegisterEntityRenderersEvent, Registrar, ServerHost, Tag,
 };
-use std::sync::Arc;
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+
+const SHIELDS: u8 = 6;
+const BROKEN: &str = "twilightforest.lich.broken.";
+static REMAINING: Mutex<BTreeMap<u32, u8>> = Mutex::new(BTreeMap::new());
+
+pub fn forget(id: u32) {
+    REMAINING.lock().unwrap().remove(&id);
+}
+
+fn breaks_shield(source: &str, damage: f32) -> bool {
+    damage > 2.0
+        && matches!(
+            source,
+            "twilightforest:lich_bolt"
+                | "twilightforest:twilight_scepter"
+                | "minecraft:magic"
+                | "minecraft:indirect_magic"
+                | "minecraft:sonic_boom"
+        )
+}
+
+pub fn incoming(event: &mod_api::LivingIncomingDamageEvent<'_>) -> mod_api::Flow {
+    if event.kind != ID
+        || matches!(
+            event.source.damage_type,
+            "minecraft:generic_kill" | "minecraft:out_of_world"
+        )
+    {
+        return mod_api::Flow::Continue;
+    }
+    let mut remaining = REMAINING.lock().unwrap();
+    let count = remaining.entry(event.entity as u32).or_insert(SHIELDS);
+    if *count == 0 {
+        return mod_api::Flow::Continue;
+    }
+    if breaks_shield(event.source.damage_type, event.container.new_damage()) {
+        *count -= 1;
+    }
+    mod_api::Flow::Cancel
+}
+
+fn sync_shields(host: &mut dyn ServerHost, id: u32, entity: mod_api::EntityRef) -> u8 {
+    let tags = entity.tags(host).unwrap_or_default();
+    let saved = tags
+        .iter()
+        .filter_map(|tag| tag.strip_prefix(BROKEN)?.parse::<u8>().ok())
+        .filter(|value| *value <= SHIELDS)
+        .max()
+        .unwrap_or(0);
+    let count = {
+        let mut remaining = REMAINING.lock().unwrap();
+        let count = remaining.entry(id).or_insert(SHIELDS - saved);
+        *count = (*count).min(SHIELDS - saved);
+        *count
+    };
+    if SHIELDS - count > saved {
+        let _ = entity.add_tag(host, &format!("{BROKEN}{}", SHIELDS - count));
+    }
+    count
+}
 
 pub const ID: &str = "twilightforest:lich";
 pub const SPAWNER: &str = "twilightforest:lich_boss_spawner";
@@ -94,9 +155,14 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
         return;
     }
     let players = nearby_players(host, event.dimension, pos);
+    let shields = sync_shields(host, event.entity, entity);
     if ticks % 10 == 0 {
-        let health = living.health(host).unwrap_or_default();
-        crate::naga::update_bar(host, ID, event.entity, health, 100.0, &players);
+        let (value, maximum) = if shields > 0 {
+            (f32::from(shields), f32::from(SHIELDS))
+        } else {
+            (living.health(host).unwrap_or_default(), 100.0)
+        };
+        crate::naga::update_bar(host, ID, event.entity, value, maximum, &players);
     }
     let Some((player, target)) = players
         .into_iter()

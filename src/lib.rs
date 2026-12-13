@@ -300,6 +300,14 @@ impl Hooks for Mod {
         }
     }
 
+    fn living_incoming_damage(
+        &self,
+        _: &mut dyn mod_api::LevelRandomHost,
+        event: &mut mod_api::LivingIncomingDamageEvent<'_>,
+    ) -> Flow {
+        lich::incoming(event)
+    }
+
     fn entity_tick_listened(
         &self,
         _: &mut dyn ServerHost,
@@ -324,6 +332,9 @@ impl Hooks for Mod {
     ) {
         if event.kind == naga::ID || event.kind == lich::ID {
             naga::remove_bar(host, event.kind, event.entity);
+        }
+        if event.kind == lich::ID {
+            lich::forget(event.entity);
         }
     }
 
