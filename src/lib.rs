@@ -18,6 +18,7 @@ mod canopy;
 mod canopy_worldgen;
 mod colors;
 mod courtyard;
+mod lich_tower;
 mod density;
 pub mod dimension;
 pub mod grid;
@@ -198,6 +199,7 @@ impl Hooks for Mod {
         );
         naga::register(r);
         courtyard::register(r);
+        lich_tower::register(r);
         dimension::register(r);
     }
 
@@ -412,6 +414,9 @@ mod tests {
             "worldgen/biome/clearing.json",
             "worldgen/biome/final_plateau.json",
             "worldgen/structure/naga_courtyard.json",
+            "worldgen/structure/lich_tower.json",
+            "worldgen/structure_set/lich_tower.json",
+            "tags/worldgen/biome/valid_lich_tower_biomes.json",
             "worldgen/structure_set/naga_courtyard.json",
             "tags/worldgen/biome/valid_naga_courtyard_biomes.json",
         ] {

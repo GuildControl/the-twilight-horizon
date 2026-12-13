@@ -191,6 +191,16 @@ fn wall_height(x: i32, z: i32) -> i32 {
 /// 26.3's legacy landmark grid: centres are jittered in each 16-chunk region.
 /// The two map landmarks beside each map centre are reserved for the Naga.
 fn naga_chunk(seed: i64, x: i32, z: i32) -> bool {
+    landmark_at(seed, x, z) == Some(Landmark::Naga)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Landmark {
+    Naga,
+    Lich,
+}
+
+pub(crate) fn landmark_at(seed: i64, x: i32, z: i32) -> Option<Landmark> {
     let rx = i64::from((x + 8) >> 4);
     let rz = i64::from((z + 8) >> 4);
     let hash = (rx * 3_129_871) ^ (rz * 116_129_781);
@@ -202,13 +212,13 @@ fn naga_chunk(seed: i64, x: i32, z: i32) -> bool {
     let cx = rx as i32 * 16 + if rx < 0 { -offset(12) } else { offset(12) };
     let cz = rz as i32 * 16 + if rz < 0 { -offset(18) } else { offset(18) };
     if (x, z) != (cx, cz) {
-        return false;
+        return None;
     }
     let map_x = (((x + 72) >> 4) % 8).abs();
     let map_z = (((z + 72) >> 4) % 8).abs();
     match (map_x, map_z) {
-        (3 | 5, 4) => true,
-        (4, 3 | 5) => false,
+        (3 | 5, 4) => Some(Landmark::Naga),
+        (4, 3 | 5) => Some(Landmark::Lich),
         _ => {
             // LegacyRandomSource.nextInt(16) and the Naga's two weighted slots.
             let seed = seed
@@ -218,24 +228,29 @@ fn naga_chunk(seed: i64, x: i32, z: i32) -> bool {
                 .wrapping_mul(0x5deece66d)
                 .wrapping_add(11)
                 & ((1 << 48) - 1);
-            matches!(random >> 44, 12 | 13)
+            match random >> 44 {
+                12 | 13 => Some(Landmark::Naga),
+                14 | 15 => Some(Landmark::Lich),
+                _ => None,
+            }
         }
     }
 }
 
-/// Keep tree crowns outside the Naga arena, using the same actual placement grid.
 pub(crate) fn vegetation_excluded(seed: i64, x: i32, z: i32, clearance: i32) -> bool {
     let chunk_x = x.div_euclid(16);
     let chunk_z = z.div_euclid(16);
     for cx in chunk_x - 4..=chunk_x + 4 {
         for cz in chunk_z - 4..=chunk_z + 4 {
-            if !naga_chunk(seed, cx, cz) {
-                continue;
-            }
+            let radius = match landmark_at(seed, cx, cz) {
+                Some(Landmark::Naga) => RADIUS,
+                Some(Landmark::Lich) => crate::lich_tower::RADIUS,
+                None => continue,
+            };
             let center_x = cx * 16 + if cx >= -8 { 8 } else { 9 };
             let center_z = cz * 16 + if cz >= -8 { 8 } else { 9 };
-            if x.abs_diff(center_x) <= (RADIUS + clearance) as u32
-                && z.abs_diff(center_z) <= (RADIUS + clearance) as u32
+            if x.abs_diff(center_x) <= (radius + clearance) as u32
+                && z.abs_diff(center_z) <= (radius + clearance) as u32
             {
                 return true;
             }

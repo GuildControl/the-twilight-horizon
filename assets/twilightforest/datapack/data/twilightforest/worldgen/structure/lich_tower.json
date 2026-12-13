@@ -1,0 +1,7 @@
+{
+  "type": "twilightforest:lich_tower",
+  "biomes": "#twilightforest:valid_lich_tower_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}
