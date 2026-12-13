@@ -14,6 +14,7 @@ struct Forest {
     log: BlockKey,
     wood: BlockKey,
     leaves: BlockKey,
+    firefly: BlockKey,
     roots: [BlockKey; 2],
 }
 
@@ -21,6 +22,7 @@ pub fn register(r: &mut dyn Registrar) {
     let log = r.block_key("twilightforest:canopy_log");
     let wood = r.block_key("twilightforest:canopy_wood");
     let leaves = r.block_key("twilightforest:canopy_leaves");
+    let firefly = r.block_key("twilightforest:firefly");
     let roots = [
         r.block_key("twilightforest:root"),
         r.block_key("twilightforest:liveroot_block"),
@@ -36,6 +38,7 @@ pub fn register(r: &mut dyn Registrar) {
                 log,
                 wood,
                 leaves,
+                firefly,
                 roots,
             },
         );
@@ -76,6 +79,7 @@ fn encode([x, y, z]: [i32; 3], material: Material) -> i32 {
         Material::Log => 0,
         Material::Wood => 1,
         Material::Leaf(d) => i32::from(d) + 1,
+        Material::Firefly(side) => 9 + i32::from(side),
     };
     (x + 12) | ((z + 12) << 5) | (y << 10) | (kind << 16)
 }
@@ -85,7 +89,7 @@ fn decode(value: i32) -> Result<([i32; 3], Material), StructureError> {
     let z = (value >> 5) & 31;
     let y = (value >> 10) & 63;
     let kind = (value >> 16) & 15;
-    if value < 0 || value >> 20 != 0 || x > 24 || z > 24 || y > 33 || kind > 8 {
+    if value < 0 || value >> 20 != 0 || x > 24 || z > 24 || y > 33 || kind > 12 {
         return Err(StructureError("invalid saved canopy voxel".into()));
     }
     Ok((
@@ -93,6 +97,7 @@ fn decode(value: i32) -> Result<([i32; 3], Material), StructureError> {
         match kind {
             0 => Material::Log,
             1 => Material::Wood,
+            9..=12 => Material::Firefly((kind - 9) as u8),
             d => Material::Leaf((d - 1) as u8),
         },
     ))
@@ -130,7 +135,8 @@ impl StructureType for Forest {
             }
             let origin = [x, y, z];
             let mut random = LegacyRandom::new(cx.random().next_long());
-            let (_, blocks) = geometry(&mut random);
+            let (_, mut blocks) = geometry(&mut random);
+            crate::canopy::decorate(&mut blocks, &mut random);
             let plan = blocks.into_iter().map(|(p, m)| encode(p, m)).collect();
             position.get_or_insert(origin);
             pieces.push(Arc::new(Tree {
@@ -242,6 +248,7 @@ impl StructurePiece for Tree {
             })
             .collect();
         let bounds = cx.chunk_box();
+        let mut insects = Vec::new();
         for value in &self.plan {
             let (relative, material) = decode(*value)?;
             let p = add(self.origin, relative);
@@ -270,8 +277,22 @@ impl StructurePiece for Tree {
                 Material::Log => log,
                 Material::Wood => wood,
                 Material::Leaf(d) => leaves[usize::from(d - 1)],
+                Material::Firefly(side) => {
+                    if cx.is_air(old) {
+                        insects.push((p, side));
+                    }
+                    continue;
+                }
             };
             cx.set_block(p, state);
+        }
+        for (point, side) in insects {
+            let (facing, offset) = crate::canopy::SIDES[side as usize];
+            let anchor = add(point, offset.map(|delta| -delta));
+            if matches!(cx.block(anchor), Some(state) if state == log || state == wood) {
+                let state = cx.state_with(self.palette.firefly, &[("facing", facing)]);
+                cx.set_block(point, state);
+            }
         }
         let mut stopped = false;
         for value in &self.roots {
@@ -337,13 +358,15 @@ mod tests {
                         Material::Wood,
                         Material::Leaf(1),
                         Material::Leaf(7),
+                        Material::Firefly(0),
+                        Material::Firefly(3),
                     ] {
                         assert_eq!(decode(encode([x, y, z], m)).unwrap(), ([x, y, z], m));
                     }
                 }
             }
         }
-        for value in [-1, 1 << 20, 31, 34 << 10, 9 << 16] {
+        for value in [-1, 1 << 20, 31, 34 << 10, 13 << 16] {
             assert!(decode(value).is_err());
         }
     }

@@ -9,6 +9,35 @@ pub(crate) enum Material {
     Log,
     Wood,
     Leaf(u8),
+    Firefly(u8),
+}
+
+pub(crate) const SIDES: [(&str, Pos); 4] = [
+    ("north", [0, 0, -1]),
+    ("east", [1, 0, 0]),
+    ("south", [0, 0, 1]),
+    ("west", [-1, 0, 0]),
+];
+
+pub(crate) fn decorate(blocks: &mut BTreeMap<Pos, Material>, random: &mut LegacyRandom) {
+    let mut logs: Vec<_> = blocks
+        .iter()
+        .filter_map(|(point, material)| {
+            matches!(material, Material::Log | Material::Wood).then_some(*point)
+        })
+        .collect();
+    logs.sort_by_key(|point| point[1]);
+    if logs.is_empty() {
+        return;
+    }
+    for _ in 0..2 {
+        let _ = random.next_float();
+        let anchor = logs[random.next_int_bound(logs.len() as i32).unwrap() as usize];
+        let side = random.next_int_bound(4).unwrap() as usize;
+        blocks
+            .entry(add(anchor, SIDES[side].1))
+            .or_insert(Material::Firefly(side as u8));
+    }
 }
 
 fn add(a: Pos, b: Pos) -> Pos {
@@ -247,7 +276,8 @@ fn advance(level: &mut dyn LevelWriteHost, pos: Pos, state: BlockState) {
     let Some(mut random) = level.random() else {
         return;
     };
-    let (height, blocks) = geometry(&mut random);
+    let (height, mut blocks) = geometry(&mut random);
+    decorate(&mut blocks, &mut random);
     level.set_random(random.clone());
     let replaceable = |level: &dyn mod_api::LevelHost, p| {
         let Some(s) = level.block_state(p) else {
@@ -289,6 +319,7 @@ fn advance(level: &mut dyn LevelWriteHost, pos: Pos, state: BlockState) {
     if leaves.iter().any(Option::is_none) {
         return;
     }
+    let mut insects = Vec::new();
     for (p, material) in blocks {
         let p = add(pos, p);
         if !replaceable(level, p) {
@@ -298,12 +329,39 @@ fn advance(level: &mut dyn LevelWriteHost, pos: Pos, state: BlockState) {
             Material::Log => log,
             Material::Wood => wood,
             Material::Leaf(d) => leaves[usize::from(d - 1)].unwrap(),
+            Material::Firefly(side) => {
+                insects.push((p, side));
+                continue;
+            }
         };
         level.set_block(
             p,
             state,
             BlockUpdateFlags::CLIENTS | BlockUpdateFlags::NEIGHBORS,
         );
+    }
+    for (point, side) in insects {
+        let (facing, offset) = SIDES[side as usize];
+        let anchor = add(point, offset.map(|delta| -delta));
+        if !matches!(level.block_state(anchor), Some(state) if state == log || state == wood)
+            || !matches!(
+                level
+                    .block_state(point)
+                    .and_then(|state| level.state_block(state)),
+                Some("minecraft:air" | "minecraft:cave_air" | "minecraft:void_air")
+            )
+        {
+            continue;
+        }
+        if let Some(state) =
+            level.block_state_id(&format!("twilightforest:firefly[facing={facing}]"))
+        {
+            level.set_block(
+                point,
+                state,
+                BlockUpdateFlags::CLIENTS | BlockUpdateFlags::NEIGHBORS,
+            );
+        }
     }
     crate::roots::grow(level, pos, &mut random);
     level.set_random(random);
@@ -381,6 +439,7 @@ mod tests {
                     Material::Log => 1i32,
                     Material::Wood => 2,
                     Material::Leaf(_) => 3,
+                    Material::Firefly(_) => unreachable!(),
                 };
                 for value in [*x, *y, *z, kind] {
                     for byte in value.to_le_bytes() {

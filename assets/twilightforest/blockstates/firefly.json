@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "twilightforest:block/firefly",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "twilightforest:block/firefly",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "twilightforest:block/firefly",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "twilightforest:block/firefly",
+      "y": 270
+    }
+  }
+}

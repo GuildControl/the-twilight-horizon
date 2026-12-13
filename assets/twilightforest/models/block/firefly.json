@@ -1,0 +1,142 @@
+{
+  "textures": {
+    "particle": "minecraft:block/glowstone",
+    "body": "minecraft:block/black_concrete",
+    "light": "minecraft:block/yellow_concrete",
+    "wing": "minecraft:block/brown_terracotta"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        6,
+        13
+      ],
+      "to": [
+        10,
+        11,
+        16
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "down": {
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        4,
+        13
+      ],
+      "to": [
+        10,
+        7,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#light"
+        },
+        "east": {
+          "texture": "#light"
+        },
+        "south": {
+          "texture": "#light"
+        },
+        "west": {
+          "texture": "#light"
+        },
+        "up": {
+          "texture": "#light"
+        },
+        "down": {
+          "texture": "#light"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        7,
+        12
+      ],
+      "to": [
+        8,
+        10,
+        14
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#wing"
+        },
+        "east": {
+          "texture": "#wing"
+        },
+        "south": {
+          "texture": "#wing"
+        },
+        "west": {
+          "texture": "#wing"
+        },
+        "up": {
+          "texture": "#wing"
+        },
+        "down": {
+          "texture": "#wing"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        7,
+        12
+      ],
+      "to": [
+        11,
+        10,
+        14
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#wing"
+        },
+        "east": {
+          "texture": "#wing"
+        },
+        "south": {
+          "texture": "#wing"
+        },
+        "west": {
+          "texture": "#wing"
+        },
+        "up": {
+          "texture": "#wing"
+        },
+        "down": {
+          "texture": "#wing"
+        }
+      }
+    }
+  ]
+}

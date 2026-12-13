@@ -1,0 +1,8 @@
+{
+  "template": "minecraft:wall_torch",
+  "item": true,
+  "properties": {
+    "light": 15,
+    "hardness": 0
+  }
+}
