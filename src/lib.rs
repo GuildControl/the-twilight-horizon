@@ -205,6 +205,8 @@ impl Hooks for Mod {
         lich_tower::register(r);
         lich::register(r);
         r.entity_tick_each(lich_bolt::ID);
+        let wand = r.item_key("twilightforest:twilight_scepter");
+        r.item_part(wand, lich_bolt::TwilightScepter);
         progression::register(r);
         dimension::register(r);
     }

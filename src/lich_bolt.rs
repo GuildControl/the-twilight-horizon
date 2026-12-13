@@ -11,6 +11,7 @@ type Point = [f64; 3];
 
 struct Bolt {
     caster: EntityRef,
+    wand: bool,
     velocity: Point,
     reflected_by: Option<u32>,
     pending: Option<u32>,
@@ -36,6 +37,71 @@ pub fn fire(
         .sqrt()
         .max(0.01);
     let velocity = std::array::from_fn(|axis| (target[axis] - start[axis]) * 0.5 / distance);
+    launch(host, dimension, caster, start, velocity, false);
+}
+
+fn aim([yaw, pitch]: [f32; 2]) -> Point {
+    let yaw = f64::from(yaw).to_radians();
+    let pitch = f64::from(pitch).to_radians();
+    [
+        -yaw.sin() * pitch.cos() * 1.5,
+        -pitch.sin() * 1.5,
+        yaw.cos() * pitch.cos() * 1.5,
+    ]
+}
+
+pub struct TwilightScepter;
+
+#[mod_api::horizon_part]
+impl mod_api::ItemPart for TwilightScepter {
+    fn use_item(
+        &self,
+        side: mod_api::HostSide,
+        event: &mut mod_api::UseItemEvent<'_>,
+    ) -> Option<mod_api::InteractionResult> {
+        use mod_api::{HostSide, InteractionResult};
+        let HostSide::Server(host) = side else {
+            return Some(InteractionResult::Success);
+        };
+        let player = host.player(event.player)?;
+        let caster = player.entity();
+        let living = host.living(caster)?;
+        let start = caster.eye_position(host)?;
+        let velocity = aim(caster.rotation(host)?);
+        let dimension = player.dimension(host)?.to_string();
+        let creative = player.game_mode(host)? == mod_api::GameMode::Creative;
+        if !creative && event.stack.damage() >= 99 {
+            return Some(InteractionResult::Fail);
+        }
+        let Some(id) = launch(host, &dimension, caster, start, velocity, true) else {
+            return Some(InteractionResult::Fail);
+        };
+        if !creative {
+            let mut stack = event.stack.clone();
+            stack.set_damage(stack.damage() + 1);
+            if !matches!(
+                living.set_hand_item(host, event.hand, Some(stack)),
+                Ok(true)
+            ) {
+                forget(id);
+                if let Some(bolt) = host.entity(id) {
+                    let _ = bolt.discard(host);
+                }
+                return Some(InteractionResult::Fail);
+            }
+        }
+        Some(InteractionResult::Success)
+    }
+}
+
+fn launch(
+    host: &mut dyn ServerHost,
+    dimension: &str,
+    caster: EntityRef,
+    start: Point,
+    velocity: Point,
+    wand: bool,
+) -> Option<u32> {
     let mut data = Compound::new();
     data.insert("NoAI".into(), Tag::Byte(1));
     data.insert("NoGravity".into(), Tag::Byte(1));
@@ -45,13 +111,16 @@ pub fn fire(
             id,
             Bolt {
                 caster,
+                wand,
                 velocity,
                 reflected_by: None,
                 pending: None,
                 lifetime: 80,
             },
         );
+        return Some(id);
     }
+    None
 }
 
 pub fn incoming(event: &LivingIncomingDamageEvent<'_>) -> Flow {
@@ -100,13 +169,7 @@ fn advance(host: &mut dyn ServerHost, dimension: &str, entity: EntityRef, bolt: 
     if let Some(id) = bolt.pending.take()
         && let Some([yaw, pitch]) = host.entity(id).and_then(|player| player.rotation(host))
     {
-        let yaw = f64::from(yaw).to_radians();
-        let pitch = f64::from(pitch).to_radians();
-        bolt.velocity = [
-            -yaw.sin() * pitch.cos() * 1.5,
-            -pitch.sin() * 1.5,
-            yaw.cos() * pitch.cos() * 1.5,
-        ];
+        bolt.velocity = aim([yaw, pitch]);
         bolt.reflected_by = Some(id);
     }
     let end = std::array::from_fn(|axis| start[axis] + bolt.velocity[axis]);
@@ -118,7 +181,36 @@ fn advance(host: &mut dyn ServerHost, dimension: &str, entity: EntityRef, bolt: 
     } else {
         std::array::from_fn(|axis| hit.location[axis] - start[axis])
     };
-    if let Some(id) = bolt.reflected_by {
+    if bolt.wand {
+        let owner = bolt
+            .reflected_by
+            .and_then(|id| host.entity(id))
+            .unwrap_or(bolt.caster);
+        let limit = if hit.miss { end } else { hit.location };
+        let victim = level
+            .ray_trace_entities(host, start, limit, 0.15, Some(owner))
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|candidate| {
+                candidate.entity != entity
+                    && host.living(candidate.entity).is_some()
+                    && candidate
+                        .entity
+                        .kind(host)
+                        .is_some_and(|kind| kind.id(host) != ID)
+            })
+            .min_by(|left, right| left.distance.total_cmp(&right.distance));
+        if let Some(victim) = victim {
+            let _ = victim.entity.hurt(
+                host,
+                "minecraft:indirect_magic",
+                6.0,
+                Some(entity),
+                Some(owner),
+            );
+            return false;
+        }
+    } else if let Some(id) = bolt.reflected_by {
         if let Some(pos) = bolt.caster.position(host)
             && intersects(start, motion, pos, 0.65, 2.2)
         {
@@ -142,7 +234,7 @@ fn advance(host: &mut dyn ServerHost, dimension: &str, entity: EntityRef, bolt: 
             }
         }
     }
-    bolt.velocity[1] -= 0.001;
+    bolt.velocity[1] -= if bolt.wand { 0.003 } else { 0.001 };
     hit.miss && entity.teleport_to(host, end, None)
 }
 
