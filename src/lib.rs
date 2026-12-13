@@ -23,6 +23,7 @@ mod density;
 pub mod dimension;
 pub mod grid;
 mod naga;
+mod progression;
 pub mod portal;
 pub mod protection;
 mod roots;
@@ -200,7 +201,32 @@ impl Hooks for Mod {
         naga::register(r);
         courtyard::register(r);
         lich_tower::register(r);
+        progression::register(r);
         dimension::register(r);
+    }
+
+    fn break_block(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut mod_api::BreakBlockEvent<'_>,
+    ) -> Flow {
+        progression::breaking(host, event)
+    }
+
+    fn entity_place(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut mod_api::EntityPlaceEvent,
+    ) -> Flow {
+        progression::placing(host, event)
+    }
+
+    fn right_click_block(
+        &self,
+        host: HostSide,
+        event: &mut mod_api::RightClickBlockEvent<'_>,
+    ) -> Flow {
+        progression::interacting(host, event)
     }
 
     fn chunk_load(&self, host: &mut dyn ServerHost, event: &mut mod_api::ChunkLoadEvent<'_>) {

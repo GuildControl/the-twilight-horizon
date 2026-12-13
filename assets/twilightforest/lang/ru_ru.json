@@ -28,6 +28,8 @@
   "block.twilightforest.canopy_planks": "Доски пологового дерева",
   "block.twilightforest.canopy_sapling": "Саженец пологового дерева",
   "block.twilightforest.root": "Корни",
+  "twilightforest.progression.lich_locked": "Победите Нагу или получите её чешую или трофей, чтобы снять защиту башни Лича.",
+  "gamerule.twilightforest:twilightforest_enforced_progression": "Защита прогрессии Сумеречного леса",
   "block.twilightforest.firefly": "Светлячок",
   "block.twilightforest.liveroot_block": "Живокорень",
   "item.twilightforest.liveroot": "Живой корень"

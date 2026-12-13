@@ -34,6 +34,8 @@
   "block.twilightforest.canopy_planks": "Canopy Planks",
   "block.twilightforest.canopy_sapling": "Canopy Sapling",
   "block.twilightforest.root": "Roots",
+  "twilightforest.progression.lich_locked": "Defeat the Naga or obtain its scale or trophy to lift the Lich Tower's protection.",
+  "gamerule.twilightforest:twilightforest_enforced_progression": "Enforce Twilight Forest progression",
   "block.twilightforest.firefly": "Firefly",
   "block.twilightforest.liveroot_block": "Liveroot Block",
   "item.twilightforest.liveroot": "Liveroot"
