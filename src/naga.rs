@@ -93,7 +93,7 @@ fn health_for_difficulty(difficulty: &str) -> Option<f32> {
     }
 }
 
-fn nearby_players(
+pub(crate) fn nearby_players(
     host: &dyn ServerHost,
     dimension: &str,
     centre: [f64; 3],
@@ -135,7 +135,7 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
     };
     let health = living.health(host).unwrap_or_default();
     if health <= 0.0 {
-        remove_bar(host, event.entity);
+        remove_bar(host, ID, event.entity);
         return;
     }
     let max_health = living.max_health(host).unwrap_or(120.0);
@@ -144,7 +144,7 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
         .and_then(|tags| tags.iter().find_map(|tag| parse_home(tag)));
     let players = nearby_players(host, event.dimension, home.unwrap_or(pos));
     if ticks % 10 == 0 {
-        update_bar(host, event.entity, health, max_health, &players);
+        update_bar(host, ID, event.entity, health, max_health, &players);
     }
     let target = players
         .iter()
@@ -203,7 +203,7 @@ fn parse_home(tag: &str) -> Option<[f64; 3]> {
         .then_some([f64::from(x) + 0.5, f64::from(y), f64::from(z) + 0.5])
 }
 
-fn distance_squared(a: [f64; 3], b: [f64; 3]) -> f64 {
+pub(crate) fn distance_squared(a: [f64; 3], b: [f64; 3]) -> f64 {
     a.into_iter().zip(b).map(|(a, b)| (a - b).powi(2)).sum()
 }
 
@@ -214,23 +214,29 @@ fn direction(from: [f64; 3], to: [f64; 3]) -> [f64; 2] {
     [x / length, z / length]
 }
 
-fn update_bar(
+pub(crate) fn update_bar(
     host: &mut dyn ServerHost,
+    kind: &str,
     id: u32,
     health: f32,
     maximum: f32,
     players: &[(PlayerRef, [f64; 3])],
 ) {
-    let key = format!("twilightforest:naga/{id}");
+    let key = format!("{kind}/{id}");
     if players.is_empty() {
-        remove_bar(host, id);
+        remove_bar(host, kind, id);
         return;
     }
     let Some(bar) = host.boss_bar(&key).or_else(|| {
+        let (title, color) = if kind == crate::lich::ID {
+            ("entity.twilightforest.lich", BossBarColor::Purple)
+        } else {
+            ("entity.twilightforest.naga", BossBarColor::Green)
+        };
         let bar = host
-            .create_boss_bar(&key, Text::translate("entity.twilightforest.naga", vec![]))
+            .create_boss_bar(&key, Text::translate(title, vec![]))
             .ok()??;
-        let _ = bar.set_color(host, BossBarColor::Green);
+        let _ = bar.set_color(host, color);
         let _ = bar.set_overlay(host, BossBarOverlay::Notched10);
         Some(bar)
     }) else {
@@ -253,8 +259,8 @@ fn update_bar(
     }
 }
 
-pub fn remove_bar(host: &mut dyn ServerHost, id: u32) {
-    if let Some(bar) = host.boss_bar(&format!("twilightforest:naga/{id}")) {
+pub fn remove_bar(host: &mut dyn ServerHost, kind: &str, id: u32) {
+    if let Some(bar) = host.boss_bar(&format!("{kind}/{id}")) {
         let _ = bar.remove(host);
     }
 }

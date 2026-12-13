@@ -19,6 +19,7 @@ mod canopy_worldgen;
 mod colors;
 mod courtyard;
 mod lich_tower;
+mod lich;
 mod density;
 pub mod dimension;
 pub mod grid;
@@ -201,6 +202,7 @@ impl Hooks for Mod {
         naga::register(r);
         courtyard::register(r);
         lich_tower::register(r);
+        lich::register(r);
         progression::register(r);
         dimension::register(r);
     }
@@ -285,6 +287,7 @@ impl Hooks for Mod {
         event: &mut mod_api::RegisterEntityRenderersEvent<'_>,
     ) {
         naga::renderer(event);
+        lich::renderer(event);
     }
 
     fn entity_size(&self, host: &dyn mod_api::Host, event: &mut mod_api::EntitySizeEvent<'_>) {
@@ -297,12 +300,21 @@ impl Hooks for Mod {
         }
     }
 
+    fn entity_tick_listened(
+        &self,
+        _: &mut dyn ServerHost,
+        event: &mut mod_api::EntityTickListenedEvent,
+    ) {
+        event.listened = true;
+    }
+
     fn entity_tick_post(
         &self,
         host: &mut dyn ServerHost,
         event: &mut mod_api::EntityTickPostEvent<'_>,
     ) {
         naga::tick(host, event);
+        lich::tick(host, event);
     }
 
     fn entity_leave_level(
@@ -310,8 +322,8 @@ impl Hooks for Mod {
         host: &mut dyn ServerHost,
         event: &mut mod_api::EntityLeaveLevelEvent<'_>,
     ) {
-        if event.kind == naga::ID {
-            naga::remove_bar(host, event.entity);
+        if event.kind == naga::ID || event.kind == lich::ID {
+            naga::remove_bar(host, event.kind, event.entity);
         }
     }
 

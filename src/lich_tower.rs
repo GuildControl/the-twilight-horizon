@@ -28,6 +28,7 @@ pub fn register(r: &mut dyn Registrar) {
         ladder: r.block_key("minecraft:ladder"),
         light: r.block_key("minecraft:lantern"),
         chest: r.block_key("minecraft:chest"),
+        spawner: r.block_key(crate::lich::SPAWNER),
         air: r.block_key("minecraft:air"),
     };
     r.register_structure_type(ID, tower);
@@ -44,6 +45,7 @@ struct Tower {
     ladder: BlockKey,
     light: BlockKey,
     chest: BlockKey,
+    spawner: BlockKey,
     air: BlockKey,
 }
 
@@ -358,6 +360,19 @@ impl StructurePiece for Keep {
                     cx.set_block([x, y, z], blocks[Material::Stone as usize]);
                 }
                 for y in 0..=TOP {
+                    if self.wings && (x - ox, y, z - oz) == (0, ROOF + 1, -3) {
+                        let point = [x, ground + y, z];
+                        let state = cx.state(self.tower.spawner);
+                        if cx.set_block(point, state) {
+                            let mut nbt = Compound::new();
+                            nbt.insert(
+                                "id".into(),
+                                Tag::String(crate::lich::SPAWNER_ENTITY.into()),
+                            );
+                            cx.block_entity(point, nbt);
+                        }
+                        continue;
+                    }
                     let material = if self.wings && doorway(x - ox, y, z - oz) {
                         Material::Air
                     } else {
