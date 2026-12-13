@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 pub const SHADOW: &str = "twilightforest:lich_shadow";
 pub const MINION: &str = "twilightforest:lich_minion";
-const MASTER: &str = "twilightforest.lich.master.";
+pub(super) const MASTER: &str = "twilightforest.lich.master.";
 const SUMMONED: &str = "twilightforest.lich.summoned.";
 type Point = [f64; 3];
 

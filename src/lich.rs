@@ -7,6 +7,8 @@ use mod_api::{
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 mod entourage;
+mod drain;
+pub use drain::PARTICLES;
 pub use entourage::{MINION, SHADOW};
 
 const SHIELDS: u8 = 6;
@@ -14,6 +16,7 @@ const BROKEN: &str = "twilightforest.lich.broken.";
 static REMAINING: Mutex<BTreeMap<u32, u8>> = Mutex::new(BTreeMap::new());
 
 pub fn forget(id: u32) {
+    drain::forget(id);
     REMAINING.lock().unwrap().remove(&id);
 }
 
@@ -171,6 +174,9 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
             (living.health(host).unwrap_or_default(), 100.0)
         };
         crate::naga::update_bar(host, ID, event.entity, value, maximum, &players);
+    }
+    if drain::tick(host, event, entity, living, pos, ticks) {
+        return;
     }
     let Some((player, target)) = players
         .into_iter()

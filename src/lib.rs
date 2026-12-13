@@ -211,6 +211,7 @@ impl Hooks for Mod {
         r.entity_tick_each(lich_bolt::ID);
         r.entity_tick_each(lich_bolt::BOMB);
         let _ = lich_bolt::FLAME.set(r.particle_key("minecraft:flame"));
+        let _ = lich::PARTICLES.set(r.particle_key("minecraft:damage_indicator"));
         let wand = r.item_key("twilightforest:twilight_scepter");
         r.item_part(wand, lich_bolt::TwilightScepter);
         let drain = r.item_key("twilightforest:lifedrain_scepter");
