@@ -1,0 +1,5 @@
+{
+  "template": "minecraft:zombie",
+  "shadow_radius": 0.0,
+  "attributes": { "minecraft:movement_speed": 0.0 }
+}

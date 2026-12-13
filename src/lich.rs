@@ -190,12 +190,12 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
         if ticks % 100 == 80 {
             entourage::shadows(host, event.dimension, entity, pos, target, ticks);
         } else if ticks % 100 == 40 {
-            crate::lich_bolt::fire(host, event.dimension, entity, pos, target);
+            crate::lich_bolt::fire(host, event.dimension, entity, pos, target, 3);
         }
     } else if ticks % 15 == 0 {
         if entourage::summon_minions(host, event.dimension, entity, pos, target, ticks) {
             if ticks % 60 == 0 {
-                crate::lich_bolt::fire(host, event.dimension, entity, pos, target);
+                crate::lich_bolt::fire(host, event.dimension, entity, pos, target, 2);
             }
         } else if let Some(mob) = host.mob(entity) {
             let _ = mob.set_ai_paused(host, false);

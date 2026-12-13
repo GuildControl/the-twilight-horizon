@@ -209,6 +209,8 @@ impl Hooks for Mod {
         lich_tower::register(r);
         lich::register(r);
         r.entity_tick_each(lich_bolt::ID);
+        r.entity_tick_each(lich_bolt::BOMB);
+        let _ = lich_bolt::FLAME.set(r.particle_key("minecraft:flame"));
         let wand = r.item_key("twilightforest:twilight_scepter");
         r.item_part(wand, lich_bolt::TwilightScepter);
         let drain = r.item_key("twilightforest:lifedrain_scepter");
@@ -307,7 +309,7 @@ impl Hooks for Mod {
     }
 
     fn entity_size(&self, host: &dyn mod_api::Host, event: &mut mod_api::EntitySizeEvent<'_>) {
-        if event.entity.kind(host).is_some_and(|kind| kind.id(host) == lich_bolt::ID) {
+        if event.entity.kind(host).is_some_and(|kind| lich_bolt::projectile(&kind.id(host))) {
             *event.size = [0.4, 0.4, 0.2];
             return;
         }
@@ -343,7 +345,7 @@ impl Hooks for Mod {
         if event.kind == lich::SHADOW && event.source.damage_type != "minecraft:generic_kill" {
             return Flow::Cancel;
         }
-        if event.kind == lich_bolt::ID {
+        if lich_bolt::projectile(event.kind) {
             return lich_bolt::incoming(event);
         }
         lich::incoming(event)
@@ -369,7 +371,7 @@ impl Hooks for Mod {
         naga::tick(host, event);
         lich::tick(host, event);
         loyal_zombie::tick(host, event);
-        if event.kind == lich_bolt::ID {
+        if lich_bolt::projectile(event.kind) {
             lich_bolt::tick(host, event);
         }
     }
@@ -385,7 +387,7 @@ impl Hooks for Mod {
         if event.kind == lich::ID {
             lich::forget(event.entity);
         }
-        if event.kind == lich_bolt::ID {
+        if lich_bolt::projectile(event.kind) {
             lich_bolt::forget(event.entity);
         }
     }

@@ -212,7 +212,7 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
         let yaw = (pos[0] - target[0]).atan2(target[2] - pos[2]).to_degrees();
         let _ = entity.set_rotation(host, yaw as f32, 0.0);
         if ticks % 100 == 60 {
-            crate::lich_bolt::fire(host, event.dimension, entity, pos, target);
+            crate::lich_bolt::fire(host, event.dimension, entity, pos, target, 3);
         }
     }
 }

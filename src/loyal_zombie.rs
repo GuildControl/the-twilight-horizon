@@ -184,7 +184,7 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
             let kind = other.kind(host)?.id(host);
             if matches!(
                 kind.as_str(),
-                ID | crate::lich_bolt::ID | crate::lich::SHADOW
+                ID | crate::lich_bolt::ID | crate::lich_bolt::BOMB | crate::lich::SHADOW
             ) || !host.entity_type_is_enemy(&kind)
                 || host.living(other)?.alive(host) != Some(true)
                 || living.has_line_of_sight(host, other) != Some(true)
