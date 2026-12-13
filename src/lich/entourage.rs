@@ -218,6 +218,7 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
 }
 
 pub fn renderer(event: &mut RegisterEntityRenderersEvent<'_>) {
+    event.renderers.register(crate::loyal_zombie::ID.into(), Arc::new(MinionRenderer));
     event
         .renderers
         .register(MINION.into(), Arc::new(MinionRenderer));

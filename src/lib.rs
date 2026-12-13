@@ -22,6 +22,7 @@ mod lich_tower;
 mod lich;
 mod lich_bolt;
 mod lifedrain;
+mod loyal_zombie;
 mod fortification;
 mod density;
 pub mod dimension;
@@ -212,6 +213,9 @@ impl Hooks for Mod {
         r.item_part(wand, lich_bolt::TwilightScepter);
         let drain = r.item_key("twilightforest:lifedrain_scepter");
         r.item_part(drain, lifedrain::Lifedrain);
+        let zombie = r.item_key("twilightforest:zombie_scepter");
+        r.item_part(zombie, loyal_zombie::Scepter);
+        r.entity_tick_each(loyal_zombie::ID);
         let fortification = r.item_key(fortification::ID);
         r.item_part(fortification, self.shields.clone());
         progression::register(r);
@@ -353,6 +357,10 @@ impl Hooks for Mod {
         event.listened = true;
     }
 
+    fn entity_interact(&self, host: HostSide, event: &mut mod_api::EntityInteractEvent<'_>) -> Option<mod_api::InteractionResult> {
+        loyal_zombie::feed(host, event)
+    }
+
     fn entity_tick_post(
         &self,
         host: &mut dyn ServerHost,
@@ -360,6 +368,7 @@ impl Hooks for Mod {
     ) {
         naga::tick(host, event);
         lich::tick(host, event);
+        loyal_zombie::tick(host, event);
         if event.kind == lich_bolt::ID {
             lich_bolt::tick(host, event);
         }
