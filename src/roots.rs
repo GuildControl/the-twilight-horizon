@@ -16,7 +16,7 @@ fn add(a: Pos, b: Pos) -> Pos {
     [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 }
 
-fn paths(random: &mut LegacyRandom) -> Vec<Vec<Pos>> {
+pub(crate) fn paths(random: &mut LegacyRandom) -> Vec<Vec<Pos>> {
     let count = 3 + random.next_int_bound(2).unwrap();
     let offset = f64::from(random.next_float());
     (0..count)

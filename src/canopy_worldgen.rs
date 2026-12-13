@@ -3,8 +3,8 @@
 use crate::canopy::{Material, geometry};
 use mod_api::{
     BlockKey, BlockMetadata, BoundingBox, Compound, FoundStructure, GenerationContext,
-    HeightmapType, LegacyRandom, PieceContext, Registrar, StructureError, StructurePiece,
-    StructureType, Tag,
+    HeightmapType, LegacyRandom, PieceContext, RandomSource, Registrar, StructureError,
+    StructurePiece, StructureType, Tag,
 };
 use std::sync::Arc;
 
@@ -14,12 +14,17 @@ struct Forest {
     log: BlockKey,
     wood: BlockKey,
     leaves: BlockKey,
+    roots: [BlockKey; 2],
 }
 
 pub fn register(r: &mut dyn Registrar) {
     let log = r.block_key("twilightforest:canopy_log");
     let wood = r.block_key("twilightforest:canopy_wood");
     let leaves = r.block_key("twilightforest:canopy_leaves");
+    let roots = [
+        r.block_key("twilightforest:root"),
+        r.block_key("twilightforest:liveroot_block"),
+    ];
     for (id, dense) in [
         ("twilightforest:canopy_grove", false),
         ("twilightforest:dense_canopy_grove", true),
@@ -31,6 +36,7 @@ pub fn register(r: &mut dyn Registrar) {
                 log,
                 wood,
                 leaves,
+                roots,
             },
         );
     }
@@ -41,6 +47,28 @@ struct Tree {
     palette: Forest,
     origin: [i32; 3],
     plan: Vec<i32>,
+    roots: Vec<i32>,
+}
+
+fn root_plan(random: &mut LegacyRandom) -> Vec<i32> {
+    let mut plan = Vec::new();
+    let mut occupied = std::collections::BTreeSet::new();
+    for path in crate::roots::paths(random) {
+        for point in path {
+            let [east, height, south] = point;
+            let live = occupied.insert(point) && random.next_int_bound(7).unwrap() == 6;
+            plan.push((east + 3) | ((south + 3) << 3) | (-height << 6) | (i32::from(live) << 10));
+        }
+    }
+    plan
+}
+
+fn root_point(value: i32) -> ([i32; 3], usize) {
+    let depth = (value >> 6) & 15;
+    (
+        [(value & 7) - 3, -depth, ((value >> 3) & 7) - 3],
+        (value >> 10) as usize,
+    )
 }
 
 fn encode([x, y, z]: [i32; 3], material: Material) -> i32 {
@@ -109,6 +137,7 @@ impl StructureType for Forest {
                 palette: *self,
                 origin,
                 plan,
+                roots: root_plan(&mut random),
             }));
         }
         Some(FoundStructure {
@@ -143,10 +172,22 @@ impl StructureType for Forest {
         for value in plan {
             decode(*value)?;
         }
+        let roots = match tag.get(&"CanopyRoots".into()) {
+            None => Vec::new(),
+            Some(Tag::IntArray(values)) if values.len() <= 36 => values.clone(),
+            _ => return Err(StructureError("invalid root plan".into())),
+        };
+        for value in &roots {
+            let ([east, height, south], kind) = root_point(*value);
+            if kind > 1 || east > 3 || south > 3 || !(-9..=-1).contains(&height) {
+                return Err(StructureError("invalid root voxel".into()));
+            }
+        }
         Ok(Arc::new(Tree {
             palette: *self,
             origin: [*x, *y, *z],
             plan: plan.clone(),
+            roots,
         }))
     }
 }
@@ -154,29 +195,39 @@ impl StructureType for Forest {
 impl StructurePiece for Tree {
     fn bounding_box(&self) -> BoundingBox {
         BoundingBox::new(
-            add(self.origin, [-12, 0, -12]),
+            add(
+                self.origin,
+                [-12, if self.roots.is_empty() { 0 } else { -9 }, -12],
+            ),
             add(self.origin, [12, 33, 12]),
         )
     }
     fn add_additional_save_data(&self, tag: &mut Compound) {
         tag.insert("CanopyOrigin".into(), Tag::IntArray(self.origin.to_vec()));
         tag.insert("CanopyVoxels".into(), Tag::IntArray(self.plan.clone()));
+        tag.insert("CanopyRoots".into(), Tag::IntArray(self.roots.clone()));
     }
     fn post_process(&self, cx: &mut dyn PieceContext) -> Result<(), StructureError> {
         let Some(soil) = cx.block(add(self.origin, [0, -1, 0])) else {
             return Ok(());
         };
         let name = cx.metadata().name(soil.block()).unwrap_or("");
-        if !matches!(
+        let rooted = matches!(
             name,
-            "minecraft:grass_block"
-                | "minecraft:dirt"
-                | "minecraft:coarse_dirt"
-                | "minecraft:podzol"
-                | "minecraft:rooted_dirt"
-                | "minecraft:moss_block"
-                | "minecraft:mycelium"
-        ) || (!self.palette.dense && name == "minecraft:mycelium")
+            "twilightforest:root" | "twilightforest:liveroot_block"
+        );
+        if !rooted
+            && !matches!(
+                name,
+                "minecraft:grass_block"
+                    | "minecraft:dirt"
+                    | "minecraft:coarse_dirt"
+                    | "minecraft:podzol"
+                    | "minecraft:rooted_dirt"
+                    | "minecraft:moss_block"
+                    | "minecraft:mycelium"
+            )
+            || (!self.palette.dense && name == "minecraft:mycelium")
         {
             return Ok(());
         }
@@ -221,6 +272,53 @@ impl StructurePiece for Tree {
                 Material::Leaf(d) => leaves[usize::from(d - 1)],
             };
             cx.set_block(p, state);
+        }
+        let mut stopped = false;
+        for value in &self.roots {
+            let (relative, kind) = root_point(*value);
+            if relative == [0, -1, 0] {
+                stopped = false;
+            }
+            if stopped {
+                continue;
+            }
+            let point = add(self.origin, relative);
+            let Some(old) = cx.block(point) else {
+                stopped = true;
+                continue;
+            };
+            let name = cx.metadata().name(old.block()).unwrap_or("");
+            if name.ends_with("_log")
+                || matches!(
+                    name,
+                    "twilightforest:root" | "twilightforest:liveroot_block" | "minecraft:bedrock"
+                )
+            {
+                continue;
+            }
+            if !matches!(
+                name,
+                "minecraft:dirt"
+                    | "minecraft:grass_block"
+                    | "minecraft:podzol"
+                    | "minecraft:rooted_dirt"
+                    | "minecraft:coarse_dirt"
+                    | "minecraft:mycelium"
+                    | "minecraft:moss_block"
+                    | "minecraft:stone"
+                    | "minecraft:deepslate"
+                    | "minecraft:granite"
+                    | "minecraft:andesite"
+                    | "minecraft:diorite"
+                    | "minecraft:tuff"
+            ) {
+                stopped = true;
+                continue;
+            }
+            if (0..3).all(|axis| (bounds.min[axis]..=bounds.max[axis]).contains(&point[axis])) {
+                let state = cx.state(self.palette.roots[kind]);
+                cx.set_block(point, state);
+            }
         }
         Ok(())
     }
