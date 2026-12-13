@@ -1,0 +1,7 @@
+{
+  "type": "twilightforest:canopy_grove",
+  "biomes": "#twilightforest:canopy_grove_biomes",
+  "step": "vegetal_decoration",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

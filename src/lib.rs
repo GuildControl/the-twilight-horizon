@@ -14,6 +14,9 @@
 //! LOCAL-ONLY until the maintainer approves publication (ARCHITECTURE.md §8): LGPL-2.1, rank 1,
 //! publishable under the same licence with this source.
 
+mod canopy;
+mod canopy_worldgen;
+mod colors;
 mod courtyard;
 mod density;
 pub mod dimension;
@@ -78,8 +81,103 @@ impl mod_api::BlockPart for TwilightLog {
 
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
+    fn register_color_resolvers(
+        &self,
+        _cx: &RegistrationContext,
+        event: &mut mod_api::RegisterColorResolversEvent<'_>,
+    ) {
+        colors::FOLIAGE.get_or_init(|| {
+            event
+                .resolvers
+                .register(std::sync::Arc::new(colors::TwilightFoliage))
+        });
+        colors::GRASS_DELTA.get_or_init(|| {
+            event
+                .resolvers
+                .register(std::sync::Arc::new(colors::EnchantedGrassDelta))
+        });
+    }
+
+    fn register_block_tint_sources(
+        &self,
+        _cx: &RegistrationContext,
+        event: &mut mod_api::RegisterBlockTintSourcesEvent<'_>,
+    ) {
+        for (mode, blocks) in [
+            (
+                colors::GrassTint::Block,
+                vec!["minecraft:grass_block".into()],
+            ),
+            (
+                colors::GrassTint::Plant,
+                vec![
+                    "minecraft:short_grass".into(),
+                    "minecraft:fern".into(),
+                    "minecraft:potted_fern".into(),
+                    "minecraft:bush".into(),
+                    "twilightforest:fiddlehead".into(),
+                ],
+            ),
+            (
+                colors::GrassTint::DoublePlant,
+                vec!["minecraft:tall_grass".into(), "minecraft:large_fern".into()],
+            ),
+            (
+                colors::GrassTint::SugarCane,
+                vec!["minecraft:sugar_cane".into()],
+            ),
+        ] {
+            event.sources.register(
+                vec![mod_api::TintLayer::Source(std::sync::Arc::new(
+                    colors::TwilightGrass { mode },
+                ))],
+                blocks,
+            );
+        }
+        // Only layer 1 (the stems) follows the biome; petals keep their texture colour.
+        event.sources.register(
+            vec![
+                mod_api::VanillaTint::Constant(0xFFFF_FFFF).into(),
+                mod_api::TintLayer::Source(std::sync::Arc::new(colors::TwilightGrass {
+                    mode: colors::GrassTint::Plant,
+                })),
+            ],
+            vec![
+                "minecraft:pink_petals".into(),
+                "minecraft:wildflowers".into(),
+            ],
+        );
+        event.sources.register(
+            vec![mod_api::TintLayer::Source(std::sync::Arc::new(
+                colors::TwilightLeaves,
+            ))],
+            vec![
+                "twilightforest:twilight_oak_leaves".into(),
+                "twilightforest:canopy_leaves".into(),
+                // Vanilla's biome-foliage sources. Birch and spruce have fixed tints;
+                // cherry, azalea and pale oak are coloured by their textures instead.
+                "minecraft:oak_leaves".into(),
+                "minecraft:jungle_leaves".into(),
+                "minecraft:acacia_leaves".into(),
+                "minecraft:dark_oak_leaves".into(),
+                "minecraft:mangrove_leaves".into(),
+                "minecraft:vine".into(),
+            ],
+        );
+    }
+
     /// Once, at startup: the dimension's biome source, its chunk generator and the level itself.
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
+        canopy_worldgen::register(r);
+        let canopy_sapling = r.block_key("twilightforest:canopy_sapling");
+        r.block_part(canopy_sapling, canopy::CanopySapling);
+        for id in [
+            "twilightforest:canopy_leaves",
+            "twilightforest:twilight_oak_leaves",
+        ] {
+            let leaves = r.block_key(id);
+            r.block_part(leaves, canopy::TwilightLeaves);
+        }
         let log = r.block_key("twilightforest:twilight_oak_log");
         r.block_part(log, TwilightLog("twilightforest:stripped_twilight_oak_log"));
         let wood = r.block_key("twilightforest:twilight_oak_wood");
