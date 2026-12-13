@@ -1,4 +1,12 @@
 {
+  "item.twilightforest.twilight_scepter": "Scepter of Twilight",
+  "item.twilightforest.lifedrain_scepter": "Scepter of Life Draining",
+  "item.twilightforest.zombie_scepter": "Zombie Scepter",
+  "item.twilightforest.fortification_scepter": "Scepter of Fortification",
+  "item.twilightforest.lich_trophy": "Lich Trophy",
+  "item.twilightforest.exanimate_essence": "Exanimate Essence",
+  "advancement.twilightforest.kill_lich": "Master of the Tower",
+  "advancement.twilightforest.kill_lich.desc": "Earn the Naga advancement and defeat the Lich or obtain its trophy or a scepter.",
   "block.twilightforest.twilight_portal": "Twilight Forest Portal",
   "twilightforest.tips.twilight_portal": "Drop a diamond into a pool of water ringed by flowers to open a portal.",
   "block.twilightforest.deadrock": "Deadrock",

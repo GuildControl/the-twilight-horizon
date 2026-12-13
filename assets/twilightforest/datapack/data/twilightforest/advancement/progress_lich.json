@@ -1,0 +1,109 @@
+{
+  "parent": "twilightforest:progress_naga",
+  "criteria": {
+    "kill_lich": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "twilightforest:lich"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "kill_naga": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:type_specific/player": {
+              "advancements": {
+                "twilightforest:progress_naga": true
+              }
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:tick"
+    },
+    "lifedrain_scepter": {
+      "conditions": {
+        "items": [
+          {
+            "items": "twilightforest:lifedrain_scepter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "shield_scepter": {
+      "conditions": {
+        "items": [
+          {
+            "items": "twilightforest:fortification_scepter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "trophy": {
+      "conditions": {
+        "items": [
+          {
+            "items": "twilightforest:lich_trophy"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "twilight_scepter": {
+      "conditions": {
+        "items": [
+          {
+            "items": "twilightforest:twilight_scepter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "zombie_scepter": {
+      "conditions": {
+        "items": [
+          {
+            "items": "twilightforest:zombie_scepter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.twilightforest.kill_lich.desc"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "twilightforest:lich_trophy"
+    },
+    "title": {
+      "translate": "advancement.twilightforest.kill_lich"
+    }
+  },
+  "requirements": [
+    [
+      "kill_lich",
+      "trophy",
+      "lifedrain_scepter",
+      "twilight_scepter",
+      "zombie_scepter",
+      "shield_scepter"
+    ],
+    [
+      "kill_naga"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,4 +1,12 @@
 {
+  "item.twilightforest.twilight_scepter": "Скипетр сумерек",
+  "item.twilightforest.lifedrain_scepter": "Скипетр высасывания жизни",
+  "item.twilightforest.zombie_scepter": "Скипетр зомби",
+  "item.twilightforest.fortification_scepter": "Скипетр укрепления",
+  "item.twilightforest.lich_trophy": "Трофей лича",
+  "item.twilightforest.exanimate_essence": "Эссенция нежити",
+  "advancement.twilightforest.kill_lich": "Властелин башни",
+  "advancement.twilightforest.kill_lich.desc": "Получите достижение за Нагу и победите Лича или добудьте его трофей либо скипетр.",
   "block.twilightforest.naga_boss_spawner": "Спавнер Наги",
   "entity.twilightforest.lich_minion": "Прислужник лича",
   "entity.twilightforest.lich_shadow": "Теневой двойник",
