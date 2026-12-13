@@ -6,6 +6,8 @@ use mod_api::{
 };
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
+mod entourage;
+pub use entourage::{MINION, SHADOW};
 
 const SHIELDS: u8 = 6;
 const BROKEN: &str = "twilightforest.lich.broken.";
@@ -72,6 +74,8 @@ pub const SPAWNER: &str = "twilightforest:lich_boss_spawner";
 pub const SPAWNER_ENTITY: &str = "twilightforest:lich_spawner";
 
 pub fn register(registrar: &mut dyn Registrar) {
+    registrar.entity_tick_each(SHADOW);
+    registrar.entity_tick_each(MINION);
     let spawner = registrar
         .block_entity_type(SPAWNER_ENTITY)
         .blocks(&[SPAWNER])
@@ -135,6 +139,10 @@ impl BlockEntityPart for Spawner {
 }
 
 pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
+    if matches!(event.kind, SHADOW | MINION) {
+        entourage::tick(host, event);
+        return;
+    }
     if event.kind != ID {
         return;
     }
@@ -178,10 +186,25 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
     };
     let yaw = (pos[0] - target[0]).atan2(target[2] - pos[2]).to_degrees();
     let _ = entity.set_rotation(host, yaw as f32, 0.0);
-    if ticks >= 40 && ticks % 40 == 0 {
-        if shields > 0 || distance_squared(pos, target) >= 6.25 {
+    if shields > 0 {
+        if ticks % 100 == 80 {
+            entourage::shadows(host, event.dimension, entity, pos, target, ticks);
+        } else if ticks % 100 == 40 {
             crate::lich_bolt::fire(host, event.dimension, entity, pos, target);
-        } else {
+        }
+    } else if ticks % 15 == 0 {
+        if entourage::summon_minions(host, event.dimension, entity, pos, target, ticks) {
+            if ticks % 60 == 0 {
+                crate::lich_bolt::fire(host, event.dimension, entity, pos, target);
+            }
+        } else if let Some(mob) = host.mob(entity) {
+            let _ = mob.set_ai_paused(host, false);
+            let victim = host.living(player.entity());
+            let _ = mob.set_target(host, victim);
+        }
+        if distance_squared(pos, target) < 6.25
+            && host.mob(entity).and_then(|mob| mob.ai_paused(host)) == Some(true)
+        {
             let _ = player.entity().hurt(
                 host,
                 "minecraft:mob_attack",
@@ -194,10 +217,16 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
 }
 
 pub fn renderer(event: &mut RegisterEntityRenderersEvent<'_>) {
-    event.renderers.register(ID.into(), Arc::new(LichRenderer));
+    event
+        .renderers
+        .register(ID.into(), Arc::new(LichRenderer(false)));
+    event
+        .renderers
+        .register(SHADOW.into(), Arc::new(LichRenderer(true)));
+    entourage::renderer(event);
 }
 
-struct LichRenderer;
+struct LichRenderer(bool);
 
 impl EntityRenderer for LichRenderer {
     fn submit(
@@ -205,7 +234,11 @@ impl EntityRenderer for LichRenderer {
         entity: &EntityRenderState,
         draw: &mut dyn BlockEntityDrawContext,
     ) -> Result<(), String> {
-        let robe = Some(CubeFace::new("minecraft:block/purple_wool"));
+        let robe = Some(CubeFace::new(if self.0 {
+            "minecraft:block/black_wool"
+        } else {
+            "minecraft:block/purple_wool"
+        }));
         let skull = Some(CubeFace::new("minecraft:block/bone_block_side"));
         let gold = Some(CubeFace::new("minecraft:block/gold_block"));
         let eyes = Some(CubeFace::new("minecraft:block/redstone_block"));

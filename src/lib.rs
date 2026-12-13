@@ -312,6 +312,9 @@ impl Hooks for Mod {
         _: &mut dyn mod_api::LevelRandomHost,
         event: &mut mod_api::LivingIncomingDamageEvent<'_>,
     ) -> Flow {
+        if event.kind == lich::SHADOW && event.source.damage_type != "minecraft:generic_kill" {
+            return Flow::Cancel;
+        }
         if event.kind == lich_bolt::ID {
             return lich_bolt::incoming(event);
         }

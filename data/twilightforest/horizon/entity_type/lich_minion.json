@@ -1,0 +1,5 @@
+{
+  "template": "minecraft:zombie",
+  "shadow_radius": 0.5,
+  "attributes": { "minecraft:max_health": 20.0, "minecraft:attack_damage": 3.0 }
+}
