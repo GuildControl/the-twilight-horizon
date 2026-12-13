@@ -244,7 +244,7 @@ pub(crate) fn vegetation_excluded(seed: i64, x: i32, z: i32, clearance: i32) -> 
         for cz in chunk_z - 4..=chunk_z + 4 {
             let radius = match landmark_at(seed, cx, cz) {
                 Some(Landmark::Naga) => RADIUS,
-                Some(Landmark::Lich) => crate::lich_tower::RADIUS,
+                Some(Landmark::Lich) => crate::lich_tower::EXTENT,
                 None => continue,
             };
             let center_x = cx * 16 + if cx >= -8 { 8 } else { 9 };
