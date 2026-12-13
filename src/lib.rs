@@ -22,6 +22,7 @@ mod lich_tower;
 mod lich;
 mod lich_bolt;
 mod lifedrain;
+mod fortification;
 mod density;
 pub mod dimension;
 pub mod grid;
@@ -58,6 +59,7 @@ const PACK_LOCATION: &str = "twilightforest:assets/twilightforest/datapack";
 /// the state is a `Mutex` field, not a `RefCell` or a `static`.
 #[derive(Default)]
 struct Mod {
+    shields: fortification::Shields,
     ticks: Mutex<BTreeMap<u128, u32>>,
 }
 
@@ -210,6 +212,8 @@ impl Hooks for Mod {
         r.item_part(wand, lich_bolt::TwilightScepter);
         let drain = r.item_key("twilightforest:lifedrain_scepter");
         r.item_part(drain, lifedrain::Lifedrain);
+        let fortification = r.item_key(fortification::ID);
+        r.item_part(fortification, self.shields.clone());
         progression::register(r);
         dimension::register(r);
     }
@@ -312,11 +316,26 @@ impl Hooks for Mod {
         }
     }
 
+    fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut mod_api::PlayerLoggedInEvent<'_>) {
+        self.shields.restore(host, event.player);
+    }
+
+    fn player_logged_out(&self, _: &mut dyn ServerHost, event: &mut mod_api::PlayerLoggedOutEvent<'_>) {
+        self.shields.forget(event.player);
+    }
+
+    fn player_died(&self, host: &mut dyn ServerHost, event: &mut mod_api::PlayerDiedEvent<'_>) {
+        self.shields.clear(host, event.player);
+    }
+
     fn living_incoming_damage(
         &self,
         _: &mut dyn mod_api::LevelRandomHost,
         event: &mut mod_api::LivingIncomingDamageEvent<'_>,
     ) -> Flow {
+        if event.kind == "minecraft:player" {
+            return self.shields.incoming(event);
+        }
         if event.kind == lich::SHADOW && event.source.damage_type != "minecraft:generic_kill" {
             return Flow::Cancel;
         }
@@ -414,6 +433,7 @@ impl Hooks for Mod {
         let HostSide::Server(host) = host else {
             return;
         };
+        self.shields.tick(host, event.player);
         lifedrain::tick(host, event.player);
         portal::on_player_tick(host, event.player, &self.ticks);
     }
