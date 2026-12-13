@@ -20,6 +20,7 @@ mod colors;
 mod courtyard;
 mod lich_tower;
 mod lich;
+mod lich_bolt;
 mod density;
 pub mod dimension;
 pub mod grid;
@@ -203,6 +204,7 @@ impl Hooks for Mod {
         courtyard::register(r);
         lich_tower::register(r);
         lich::register(r);
+        r.entity_tick_each(lich_bolt::ID);
         progression::register(r);
         dimension::register(r);
     }
@@ -288,9 +290,14 @@ impl Hooks for Mod {
     ) {
         naga::renderer(event);
         lich::renderer(event);
+        lich_bolt::renderer(event);
     }
 
     fn entity_size(&self, host: &dyn mod_api::Host, event: &mut mod_api::EntitySizeEvent<'_>) {
+        if event.entity.kind(host).is_some_and(|kind| kind.id(host) == lich_bolt::ID) {
+            *event.size = [0.4, 0.4, 0.2];
+            return;
+        }
         if event
             .entity
             .kind(host)
@@ -305,6 +312,9 @@ impl Hooks for Mod {
         _: &mut dyn mod_api::LevelRandomHost,
         event: &mut mod_api::LivingIncomingDamageEvent<'_>,
     ) -> Flow {
+        if event.kind == lich_bolt::ID {
+            return lich_bolt::incoming(event);
+        }
         lich::incoming(event)
     }
 
@@ -323,6 +333,9 @@ impl Hooks for Mod {
     ) {
         naga::tick(host, event);
         lich::tick(host, event);
+        if event.kind == lich_bolt::ID {
+            lich_bolt::tick(host, event);
+        }
     }
 
     fn entity_leave_level(
@@ -335,6 +348,9 @@ impl Hooks for Mod {
         }
         if event.kind == lich::ID {
             lich::forget(event.entity);
+        }
+        if event.kind == lich_bolt::ID {
+            lich_bolt::forget(event.entity);
         }
     }
 

@@ -179,14 +179,17 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
     let yaw = (pos[0] - target[0]).atan2(target[2] - pos[2]).to_degrees();
     let _ = entity.set_rotation(host, yaw as f32, 0.0);
     if ticks >= 40 && ticks % 40 == 0 {
-        let (source, damage) = if distance_squared(pos, target) < 6.25 {
-            ("minecraft:mob_attack", 3.0)
+        if shields > 0 || distance_squared(pos, target) >= 6.25 {
+            crate::lich_bolt::fire(host, event.dimension, entity, pos, target);
         } else {
-            ("minecraft:indirect_magic", 6.0)
-        };
-        let _ = player
-            .entity()
-            .hurt(host, source, damage, Some(entity), Some(entity));
+            let _ = player.entity().hurt(
+                host,
+                "minecraft:mob_attack",
+                3.0,
+                Some(entity),
+                Some(entity),
+            );
+        }
     }
 }
 
