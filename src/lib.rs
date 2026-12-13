@@ -21,6 +21,7 @@ mod courtyard;
 mod lich_tower;
 mod lich;
 mod lich_bolt;
+mod lifedrain;
 mod density;
 pub mod dimension;
 pub mod grid;
@@ -207,6 +208,8 @@ impl Hooks for Mod {
         r.entity_tick_each(lich_bolt::ID);
         let wand = r.item_key("twilightforest:twilight_scepter");
         r.item_part(wand, lich_bolt::TwilightScepter);
+        let drain = r.item_key("twilightforest:lifedrain_scepter");
+        r.item_part(drain, lifedrain::Lifedrain);
         progression::register(r);
         dimension::register(r);
     }
@@ -411,6 +414,7 @@ impl Hooks for Mod {
         let HostSide::Server(host) = host else {
             return;
         };
+        lifedrain::tick(host, event.player);
         portal::on_player_tick(host, event.player, &self.ticks);
     }
 }
