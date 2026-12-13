@@ -27,6 +27,7 @@ pub fn register(r: &mut dyn Registrar) {
         window: r.block_key("minecraft:purple_stained_glass"),
         ladder: r.block_key("minecraft:ladder"),
         light: r.block_key("minecraft:lantern"),
+        chest: r.block_key("minecraft:chest"),
         air: r.block_key("minecraft:air"),
     };
     r.register_structure_type(ID, tower);
@@ -42,6 +43,7 @@ struct Tower {
     window: BlockKey,
     ladder: BlockKey,
     light: BlockKey,
+    chest: BlockKey,
     air: BlockKey,
 }
 
@@ -298,6 +300,22 @@ impl StructurePiece for Wing {
                     continue;
                 }
                 for height in -ROOM..=STOREY + ROOM {
+                    if distance == EXTENT - 1 && lateral == 0 && height == 1 {
+                        let facing = ["west", "south", "east", "north"][self.side];
+                        let chest = cx.state_with(self.tower.chest, &[("facing", facing)]);
+                        let pos = [east, base + height, south];
+                        if cx.set_block(pos, chest) {
+                            let mut nbt = Compound::new();
+                            nbt.insert("id".into(), Tag::String("minecraft:chest".into()));
+                            nbt.insert(
+                                "LootTable".into(),
+                                Tag::String("twilightforest:chests/tower_library".into()),
+                            );
+                            nbt.insert("LootTableSeed".into(), Tag::Long(cx.random().next_long()));
+                            cx.block_entity(pos, nbt);
+                        }
+                        continue;
+                    }
                     if let Some(material) = wing_block(distance, lateral, height) {
                         cx.set_block([east, base + height, south], blocks[material as usize]);
                     }
