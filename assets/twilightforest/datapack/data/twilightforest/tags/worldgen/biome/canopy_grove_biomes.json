@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "twilightforest:forest",
+    "twilightforest:mushroom_forest",
+    "twilightforest:dense_mushroom_forest",
+    "twilightforest:enchanted_forest"
+  ]
+}

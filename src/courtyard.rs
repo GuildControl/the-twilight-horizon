@@ -223,6 +223,27 @@ fn naga_chunk(seed: i64, x: i32, z: i32) -> bool {
     }
 }
 
+/// Keep tree crowns outside the Naga arena, using the same actual placement grid.
+pub(crate) fn vegetation_excluded(seed: i64, x: i32, z: i32, clearance: i32) -> bool {
+    let chunk_x = x.div_euclid(16);
+    let chunk_z = z.div_euclid(16);
+    for cx in chunk_x - 4..=chunk_x + 4 {
+        for cz in chunk_z - 4..=chunk_z + 4 {
+            if !naga_chunk(seed, cx, cz) {
+                continue;
+            }
+            let center_x = cx * 16 + if cx >= -8 { 8 } else { 9 };
+            let center_z = cz * 16 + if cz >= -8 { 8 } else { 9 };
+            if x.abs_diff(center_x) <= (RADIUS + clearance) as u32
+                && z.abs_diff(center_z) <= (RADIUS + clearance) as u32
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -248,5 +269,18 @@ mod tests {
             assert_eq!(wall_height(0, offset), 0);
             assert!(wall_height(offset, 8) >= WALL_HEIGHT);
         }
+    }
+
+    #[test]
+    fn canopy_clearance_covers_courtyard_walls() {
+        let (x, z) = (-32..=32)
+            .flat_map(|x| (-32..=32).map(move |z| (x, z)))
+            .find(|&(x, z)| naga_chunk(1147, x, z))
+            .unwrap();
+        let cx = x * 16 + if x >= -8 { 8 } else { 9 };
+        let cz = z * 16 + if z >= -8 { 8 } else { 9 };
+        assert!(vegetation_excluded(1147, cx, cz, 12));
+        assert!(vegetation_excluded(1147, cx + RADIUS + 12, cz, 12));
+        assert!(!vegetation_excluded(1147, cx + RADIUS + 13, cz, 12));
     }
 }

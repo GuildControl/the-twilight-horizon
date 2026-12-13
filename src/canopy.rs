@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 type Pos = [i32; 3];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Material {
+pub(crate) enum Material {
     Log,
     Wood,
     Leaf(u8),
@@ -98,7 +98,7 @@ fn leaf_blob(center: Pos, random: &mut LegacyRandom, leaves: &mut BTreeSet<Pos>)
     }
 }
 
-fn geometry(random: &mut LegacyRandom) -> (i32, BTreeMap<Pos, Material>) {
+pub(crate) fn geometry(random: &mut LegacyRandom) -> (i32, BTreeMap<Pos, Material>) {
     let height = 20 + random.next_int_bound(6).unwrap() + random.next_int_bound(6).unwrap();
     let mut blocks = BTreeMap::new();
     for y in 0..=height {

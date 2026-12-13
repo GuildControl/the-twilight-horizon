@@ -15,6 +15,7 @@
 //! publishable under the same licence with this source.
 
 mod canopy;
+mod canopy_worldgen;
 mod colors;
 mod courtyard;
 mod density;
@@ -167,6 +168,7 @@ impl Hooks for Mod {
 
     /// Once, at startup: the dimension's biome source, its chunk generator and the level itself.
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
+        canopy_worldgen::register(r);
         let canopy_sapling = r.block_key("twilightforest:canopy_sapling");
         r.block_part(canopy_sapling, canopy::CanopySapling);
         for id in [
