@@ -120,8 +120,23 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
     let Some(ticks) = entity.tick_count(host) else {
         return;
     };
-    if ticks % 4 != 0 {
+    if ticks > 1 && ticks % 4 != 0 {
         return;
+    }
+    let Some(mob) = host.mob(entity) else {
+        return;
+    };
+    if ticks <= 1 || mob.ai_paused(host) == Some(true) || ticks % 20 == 0 {
+        for goal in mob.target_goals(host).unwrap_or_default() {
+            let _ = mob.remove_target_goal(host, goal.id);
+        }
+        for goal in mob.goals(host).unwrap_or_default() {
+            if !goal.id.ends_with(":float") {
+                let _ = mob.remove_goal(host, goal.id);
+            }
+        }
+        let _ = mob.set_target(host, None);
+        let _ = mob.set_ai_paused(host, false);
     }
     let Some(living) = host.living(entity) else {
         return;
@@ -138,12 +153,14 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
         let _ = entity.hurt(host, "minecraft:generic", 2.0, None, None);
     }
     let Some(player) = owner(host, entity).and_then(|uuid| host.player(uuid)) else {
+        let _ = mob.stop(host);
         return;
     };
     let Some(level) = player
         .level(host)
         .filter(|level| level.dimension_id() == event.dimension)
     else {
+        let _ = mob.stop(host);
         return;
     };
     let Some(pos) = entity.position(host) else {
@@ -184,15 +201,16 @@ pub fn tick(host: &mut dyn ServerHost, event: &EntityTickPostEvent<'_>) {
     let point = target.map_or(home, |(_, point)| point);
     let distance = distance_squared(pos, point);
     let delta = [point[0] - pos[0], point[2] - pos[2]];
-    let length = delta[0].hypot(delta[1]).max(0.01);
     let _ = entity.set_rotation(host, (-delta[0]).atan2(delta[1]).to_degrees() as f32, 0.0);
     if distance > 4.0 {
-        let rise = entity.velocity(host).map_or(0.0, |velocity| velocity[1]);
-        let _ = entity.set_velocity(
-            host,
-            [delta[0] * 0.3 / length, rise, delta[1] * 0.3 / length],
-        );
-    } else if let Some((enemy, _)) = target
+        let idle = mob.is_done(host) != Some(false);
+        if (target.is_some() || distance >= 100.0 || !idle) && (idle || ticks % 12 == 0) {
+            let _ = mob.move_to(host, point, 1.0);
+        }
+        return;
+    }
+    let _ = mob.stop(host);
+    if let Some((enemy, _)) = target
         && ticks % 20 == 0
     {
         let _ = enemy.hurt(
